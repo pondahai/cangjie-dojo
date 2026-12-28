@@ -889,7 +889,65 @@ export class MingzhuFont {
   }
 
   /**
-   * Draw a rendered bitmap onto an HTML5 Canvas.
+   * Pixel morphology post-processing on a 1-bit glyph bitmap.
+   * Returns a 2D boolean grid (or 2x super-sampled grid for 'medium'/'outline')
+   * so thin/medium/bold/outline/italic render cleanly without breaking 1px strokes.
+   */
+  static sampleStyledGrid(bmp, w, h, stride, style = "normal") {
+    const get = (x, y) => {
+      if (x < 0 || y < 0 || x >= w || y >= h) return 0;
+      return (bmp[y * stride + (x >> 3)] >> (7 - (x & 7))) & 1;
+    };
+
+    if (style === "medium" || style === "outline") {
+      // 2x supersampled grid for crisp +0.5px dilation or clean 1-subpixel outline
+      const sw = w * 2, sh = h * 2;
+      const g = new Uint8Array(sw * sh);
+      for (let y = 0; y < sh; y++) {
+        for (let x = 0; x < sw; x++) {
+          const v = get(x >> 1, y >> 1);
+          if (style === "medium") {
+            // +0.5 original px dilation (right & down by 1 subpixel)
+            const vl = x > 0 ? get((x - 1) >> 1, y >> 1) : 0;
+            const vu = y > 0 ? get(x >> 1, (y - 1) >> 1) : 0;
+            g[y * sw + x] = (v || vl || vu) ? 1 : 0;
+          } else {
+            // outline: keep subpixel if ON and at least one 4-neighbor in 2x grid is OFF
+            if (!v) continue;
+            const u = y > 0 ? get(x >> 1, (y - 1) >> 1) : 0;
+            const d = y + 1 < sh ? get(x >> 1, (y + 1) >> 1) : 0;
+            const l = x > 0 ? get((x - 1) >> 1, y >> 1) : 0;
+            const r = x + 1 < sw ? get((x + 1) >> 1, y >> 1) : 0;
+            g[y * sw + x] = (u && d && l && r) ? 0 : 1;
+          }
+        }
+      }
+      return { gw: sw, gh: sh, grid: g, sub: 2 };
+    }
+
+    const g = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const v = get(x, y);
+        if (style === "bold") {
+          g[y * w + x] = (v || get(x - 1, y)) ? 1 : 0;
+        } else if (style === "thin") {
+          // Safely thin 2px-wide vertical strokes to 1px without breaking 1px strokes
+          if (v && get(x - 1, y) && !get(x + 1, y) && (get(x, y - 1) || get(x, y + 1))) {
+            g[y * w + x] = 0;
+          } else {
+            g[y * w + x] = v;
+          }
+        } else {
+          g[y * w + x] = v;
+        }
+      }
+    }
+    return { gw: w, gh: h, grid: g, sub: 1 };
+  }
+
+  /**
+   * Draw a rendered bitmap onto an HTML5 Canvas with optional post-processing style.
    */
   static drawToCanvas(canvas, res, opts = {}) {
     const {
@@ -898,6 +956,7 @@ export class MingzhuFont {
       bgColor = null,
       gridColor = null,
       bitmapOverride = null,
+      style = "normal",
     } = opts;
     const bmp = bitmapOverride || res.bitmap;
     const w = res.width;
@@ -906,6 +965,7 @@ export class MingzhuFont {
     canvas.width = w * scale;
     canvas.height = h * scale;
     const ctx = canvas.getContext("2d");
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (bgColor) {
       ctx.fillStyle = bgColor;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -923,14 +983,22 @@ export class MingzhuFont {
       }
     }
     if (!bmp) return;
+
+    if (style === "italic") {
+      // Shear horizontally around vertical center
+      ctx.setTransform(1, 0, -0.22, 1, (h * scale) * 0.11, 0);
+    }
+
+    const { gw, gh, grid, sub } = MingzhuFont.sampleStyledGrid(bmp, w, h, stride, style);
+    const cell = scale / sub;
     ctx.fillStyle = color;
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const byte = bmp[y * stride + (x >> 3)];
-        if ((byte >> (7 - (x & 7))) & 1) {
-          ctx.fillRect(x * scale, y * scale, scale, scale);
+    for (let y = 0; y < gh; y++) {
+      for (let x = 0; x < gw; x++) {
+        if (grid[y * gw + x]) {
+          ctx.fillRect(x * cell, y * cell, Math.ceil(cell), Math.ceil(cell));
         }
       }
     }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
 }
