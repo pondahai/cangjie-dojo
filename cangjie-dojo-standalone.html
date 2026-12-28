@@ -432,6 +432,14 @@
       <option value="1">15×16</option>
       <option value="0">15×15</option>
     </select>
+    <select class="btn" id="sel-style" title="Stroke Weight / Style">
+      <option value="normal" selected>標準</option>
+      <option value="thin">纖細</option>
+      <option value="medium">微粗</option>
+      <option value="bold">粗黑</option>
+      <option value="outline">空心</option>
+      <option value="italic">斜體</option>
+    </select>
     <button class="btn" id="btn-manual" style="border-color:#fbbf24;color:#fbbf24;"><mz-text px="13" color="#fbbf24">說明手冊</mz-text></button>
   </div>
 </header>
@@ -1955,6 +1963,7 @@ function initEmbeddedMingzhu() {
   let showHint = true;
   let showGrid = true;
   let sizeMode = 3;
+  let glyphStyle = "normal";
   let speedMs = 550;
   let tries = 0, correct = 0;
   let animTimer = null;
@@ -2068,17 +2077,23 @@ function initEmbeddedMingzhu() {
       }
     }
 
-    for (let y = 0; y < res.height; y++) {
-      for (let x = 0; x < res.width; x++) {
-        const off = y * res.stride + (x >> 3);
-        const mask = 1 << (7 - (x & 7));
-        const inCur = (cur[off] & mask) !== 0;
-        if (!inCur) continue;
-        const inPrev = prev ? ((prev[off] & mask) !== 0) : false;
+    if (glyphStyle === "italic") {
+      ctx.setTransform(1, 0, -0.22, 1, (res.height * scale) * 0.11, 0);
+    }
+
+    const curS = MingzhuFont.sampleStyledGrid(cur, res.width, res.height, res.stride, glyphStyle);
+    const prevS = prev ? MingzhuFont.sampleStyledGrid(prev, res.width, res.height, res.stride, glyphStyle) : null;
+    const cell = scale / curS.sub;
+
+    for (let y = 0; y < curS.gh; y++) {
+      for (let x = 0; x < curS.gw; x++) {
+        if (!curS.grid[y * curS.gw + x]) continue;
+        const inPrev = prevS ? !!prevS.grid[y * curS.gw + x] : false;
         ctx.fillStyle = inPrev ? "#f8fafc" : "#38bdf8";
-        ctx.fillRect(x * scale, y * scale, scale, scale);
+        ctx.fillRect(x * cell, y * cell, Math.ceil(cell), Math.ceil(cell));
       }
     }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
 
     document.getElementById("frame-indicator").textContent = `Step: ${idx + 1} / ${frames.length}`;
   }
@@ -2101,7 +2116,7 @@ function initEmbeddedMingzhu() {
         // Final settle in crisp white
         const canvas = document.getElementById("live-canvas");
         const scale = Math.floor(168 / Math.max(res.width, res.height));
-        MingzhuFont.drawToCanvas(canvas, res, { scale, color: "#f8fafc", bgColor: "#020617", gridColor: showGrid ? "rgba(51,65,85,0.45)" : null });
+        MingzhuFont.drawToCanvas(canvas, res, { scale, color: "#f8fafc", bgColor: "#020617", gridColor: showGrid ? "rgba(51,65,85,0.45)" : null, style: glyphStyle });
         document.getElementById("frame-indicator").textContent = `Done: ${frames.length} / ${frames.length}`;
         return;
       }
@@ -2144,7 +2159,7 @@ function initEmbeddedMingzhu() {
       const frames = res.frames || [res.bitmap];
       currentFrameIdx = frames.length - 1;
       const scale = Math.floor(168 / Math.max(res.width, res.height));
-      MingzhuFont.drawToCanvas(canvas, res, { scale, color: "#f8fafc", bgColor: "#020617", gridColor: showGrid ? "rgba(51,65,85,0.45)" : null });
+      MingzhuFont.drawToCanvas(canvas, res, { scale, color: "#f8fafc", bgColor: "#020617", gridColor: showGrid ? "rgba(51,65,85,0.45)" : null, style: glyphStyle });
       document.getElementById("frame-indicator").textContent = `Step: ${frames.length} / ${frames.length}`;
     } else {
       drawFrame(res, 0);
@@ -2177,7 +2192,7 @@ function initEmbeddedMingzhu() {
     const item = st.items[itemIdx];
     const targetRes = rt.font.render(item.code, 3, false);
     MingzhuFont.drawToCanvas(document.getElementById("target-canvas"), targetRes, {
-      scale: 4, color: "#fbbf24", bgColor: "#020617"
+      scale: 4, color: "#fbbf24", bgColor: "#020617", style: glyphStyle
     });
 
     document.getElementById("target-hint-text").setText(showHint ? `${item.hint}（${item.code}）` : "盲打模式：請看左側目標字");
@@ -2317,6 +2332,18 @@ function initEmbeddedMingzhu() {
     document.getElementById("sel-size").addEventListener("change", (e) => {
       sizeMode = Number(e.target.value);
       if (lastRenderRes) drawLive(lastRenderRes.code, true);
+    });
+
+    document.getElementById("sel-style").addEventListener("change", (e) => {
+      glyphStyle = e.target.value;
+      const st = STAGES[stageIdx];
+      if (!st.sandbox && st.items[itemIdx]) {
+        const targetRes = rt.font.render(st.items[itemIdx].code, 3, false);
+        MingzhuFont.drawToCanvas(document.getElementById("target-canvas"), targetRes, {
+          scale: 4, color: "#fbbf24", bgColor: "#020617", style: glyphStyle
+        });
+      }
+      if (lastRenderRes) drawFrame(lastRenderRes, currentFrameIdx);
     });
 
     document.getElementById("sel-speed").addEventListener("change", (e) => {
