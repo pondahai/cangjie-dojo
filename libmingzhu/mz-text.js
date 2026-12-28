@@ -11,10 +11,16 @@ export class MingzhuRuntime {
   constructor(font, cjMap) {
     this.font = font;
     this.cjMap = cjMap;
-    this.imgCache = new Map(); // key: code|sizeMode|color -> dataURL
+    this.imgCache = new Map(); // key: code|sizeMode|color|style -> dataURL
+    this.globalStyle = "normal";
     this.tooltipEl = null;
     this.hoverEnabled = true;
     this._initTooltip();
+  }
+
+  setGlobalStyle(style) {
+    this.globalStyle = style || "normal";
+    renderAllMzText();
   }
 
   static async init(basePath = "./libmingzhu") {
@@ -80,14 +86,17 @@ export class MingzhuRuntime {
     if (this.tooltipEl) this.tooltipEl.style.display = "none";
   }
 
-  getGlyphDataURL(code, sizeMode = 3, color = "#f8fafc") {
-    const key = `${code}|${sizeMode}|${color}`;
+  getGlyphDataURL(code, sizeMode = 3, color = "#f8fafc", style = null) {
+    const st = style || this.globalStyle || "normal";
+    const key = `${code}|${sizeMode}|${color}|${st}`;
     if (this.imgCache.has(key)) return this.imgCache.get(key);
     const res = this.font.render(code, sizeMode, false);
     if (!res.found || !res.bitmap) return null;
 
     const c = document.createElement("canvas");
-    MingzhuFont.drawToCanvas(c, res, { scale: 1, color, bgColor: null });
+    // Use 2x internal scale for 'medium' (+0.5px supersampled dilation) so subpixel weight is preserved cleanly
+    const internalScale = st === "medium" ? 2 : 1;
+    MingzhuFont.drawToCanvas(c, res, { scale: internalScale, color, bgColor: null, style: st });
     const url = c.toDataURL("image/png");
     this.imgCache.set(key, url);
     return url;
@@ -103,7 +112,7 @@ export class MingzhuRuntime {
     // For small text, snap to 1:1 native 15x16 pixels; for downscaled 24x24 (18..23px), use smooth rendering so thin strokes never drop!
     const drawW = reqPx <= 17 ? nativeW : reqPx;
     const drawH = reqPx <= 17 ? nativeH : reqPx;
-    const isDownscaled = drawW < nativeW || drawH < nativeH;
+    const isDownscaled = drawW < nativeW || drawH < nativeH || this.globalStyle === "medium";
     const imgRender = isDownscaled ? "auto" : "pixelated";
 
     const color = opts.color || "currentColor";

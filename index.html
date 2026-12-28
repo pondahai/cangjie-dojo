@@ -432,13 +432,11 @@
       <option value="1">15×16</option>
       <option value="0">15×15</option>
     </select>
-    <select class="btn" id="sel-style" title="Stroke Weight / Style">
-      <option value="normal" selected>標準</option>
-      <option value="thin">纖細</option>
-      <option value="medium">微粗</option>
-      <option value="bold">粗黑</option>
-      <option value="outline">空心</option>
-      <option value="italic">斜體</option>
+    <select class="btn" id="sel-style" title="全頁筆畫粗細">
+      <option value="thin">筆畫：細</option>
+      <option value="normal" selected>筆畫：標準</option>
+      <option value="medium">筆畫：微粗</option>
+      <option value="bold">筆畫：加粗</option>
     </select>
     <button class="btn" id="btn-manual" style="border-color:#fbbf24;color:#fbbf24;"><mz-text px="13" color="#fbbf24">說明手冊</mz-text></button>
   </div>
@@ -1146,6 +1144,7 @@
 
     document.getElementById("sel-style").addEventListener("change", (e) => {
       glyphStyle = e.target.value;
+      rt.setGlobalStyle(glyphStyle);
       const st = STAGES[stageIdx];
       if (!st.sandbox && st.items[itemIdx]) {
         const targetRes = rt.font.render(st.items[itemIdx].code, 3, false);
