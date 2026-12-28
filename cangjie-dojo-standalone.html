@@ -550,7 +550,7 @@
     <div class="card">
       <div class="card-head">
         <mz-text id="mission-title" px="15" color="#38bdf8">關卡任務</mz-text>
-        <div id="mission-stats" style="font-size:11px;color:#94a3b8;">1 / 15 | Acc: 100%</div>
+        <div id="mission-stats" style="font-size:11px;color:#94a3b8;">1 / 24 | Acc: 100%</div>
       </div>
 
       <div class="target-row" id="guided-area">
@@ -584,6 +584,7 @@
         <button class="btn" id="btn-clear"><mz-text px="13">清除</mz-text> (Esc)</button>
         <button class="btn" id="btn-submit"><mz-text px="13">送出</mz-text> (Space)</button>
         <button class="btn" id="btn-next"><mz-text px="13">下一題</mz-text> (Enter)</button>
+        <button class="btn" id="btn-shuffle" style="display:none;"><mz-text px="13">換一組</mz-text></button>
       </div>
     </div>
 
@@ -652,10 +653,10 @@
         <div class="m-sec">
           <div class="m-sec-title"><mz-text px="15" color="#38bdf8">五種練習模式</mz-text></div>
           <ul class="m-list">
-            <li><b>1</b> <mz-text px="14">字根鍵位：熟練哲理、筆畫、人身、字形四類基礎字根</mz-text></li>
-            <li><b>2</b> <mz-text px="14">獨體取碼：練習連體字取首、次、尾（最多四碼）</mz-text></li>
-            <li><b>3</b> <mz-text px="14">合體字首字身：練習左右、上下、包圍拆字實戰</mz-text></li>
-            <li><b>4</b> <mz-text px="14">進階實戰：三至五碼高難度常用繁體字綜合練習</mz-text></li>
+            <li><b>1</b> <mz-text px="14">字根鍵位（24字）：完整熟練哲理、筆畫、人身、字形全部二十四基礎字根</mz-text></li>
+            <li><b>2</b> <mz-text px="14">獨體取碼（12字）：練習連體字取首、次、尾（涵蓋一至四碼上限）</mz-text></li>
+            <li><b>3</b> <mz-text px="14">合體字首字身（16字）：練習左右、上下、包圍拆字與精簡規則實戰</mz-text></li>
+            <li><b>4</b> <mz-text px="14">進階實戰（200字池隨機20題）：日常高頻繁體字隨機抽題，可隨時換一組或關提示盲打</mz-text></li>
             <li><b>*</b> <mz-text px="14">自由組字沙盒：自由輸入任意倉頡碼，支援全套一萬八千字</mz-text></li>
           </ul>
         </div>
@@ -2007,9 +2008,16 @@ function initEmbeddedMingzhu() {
     ["Z","X","C","V","B","N","M"]
   ];
 
+  const PRACTICE_POOL_CHARS =
+    "頡龍開始練習關鍵我你他她們的是在有不了這那個為以到說要就出會可也對能而都然過家學作成" +
+    "方多經麼去法如看起發當沒用主行所同現分此美點從意想進把問力理爾機實量前體別等因由它" +
+    "自得於和之其但還很最再只給讓做打找聽讀話書畫音樂歌影視電腦網路站頁圖片檔案資料訊息" +
+    "系統程式碼算數計設置版權名稱期間年季週早午晚夜春夏秋冬風雨雪雲霧雷光亮暗紅黃藍綠白" +
+    "黑灰紫青色彩高低長短寬窄厚薄輕快慢新舊老少男孩父母兄弟妹朋友師校班級課";
+
   const STAGES = [
     {
-      name: "基本字根與鍵位",
+      name: "基本字根與鍵位（24字）",
       items: [
         { ch: "日", code: "A", hint: "哲理：日" },
         { ch: "月", code: "B", hint: "哲理：月" },
@@ -2019,55 +2027,67 @@ function initEmbeddedMingzhu() {
         { ch: "火", code: "F", hint: "哲理：火" },
         { ch: "土", code: "G", hint: "哲理：土" },
         { ch: "竹", code: "H", hint: "筆畫：竹" },
+        { ch: "戈", code: "I", hint: "筆畫：戈" },
+        { ch: "十", code: "J", hint: "筆畫：十" },
+        { ch: "大", code: "K", hint: "筆畫：大" },
+        { ch: "中", code: "L", hint: "筆畫：中" },
+        { ch: "一", code: "M", hint: "筆畫：一" },
+        { ch: "弓", code: "N", hint: "筆畫：弓" },
         { ch: "人", code: "O", hint: "人身：人" },
         { ch: "心", code: "P", hint: "人身：心" },
         { ch: "手", code: "Q", hint: "人身：手" },
         { ch: "口", code: "R", hint: "人身：口" },
+        { ch: "尸", code: "S", hint: "字形：尸" },
+        { ch: "廿", code: "T", hint: "字形：廿" },
         { ch: "山", code: "U", hint: "字形：山" },
         { ch: "女", code: "V", hint: "字形：女" },
         { ch: "田", code: "W", hint: "字形：田" },
+        { ch: "卜", code: "Y", hint: "字形：卜" },
       ]
     },
     {
-      name: "獨體字取碼",
+      name: "獨體字取碼（12字）",
       items: [
         { ch: "中", code: "L", hint: "單碼：中" },
         { ch: "文", code: "YK", hint: "上卜下大：卜大" },
         { ch: "小", code: "NC", hint: "中豎鉤配八：弓金" },
-        { ch: "朱", code: "HJD", hint: "竹＋十＋木" },
-        { ch: "生", code: "HQM", hint: "竹＋手＋一" },
         { ch: "王", code: "MG", hint: "一＋土" },
         { ch: "天", code: "MK", hint: "一＋大" },
         { ch: "本", code: "DM", hint: "木＋一" },
+        { ch: "東", code: "DW", hint: "木＋田（穿插連體）" },
+        { ch: "朱", code: "HJD", hint: "竹＋十＋木" },
+        { ch: "生", code: "HQM", hint: "竹＋手＋一" },
+        { ch: "車", code: "JWJ", hint: "十＋田＋十" },
+        { ch: "重", code: "HJWG", hint: "四碼上限：竹＋十＋田＋土" },
+        { ch: "事", code: "JLLN", hint: "四碼上限：十＋中＋中＋弓" },
       ]
     },
     {
-      name: "合體字：字首＋字身",
+      name: "合體字：字首＋字身（16字）",
       items: [
-        { ch: "明", code: "AB", hint: "左日右月：日月" },
-        { ch: "好", code: "VND", hint: "左女右子：女弓木" },
-        { ch: "休", code: "OD", hint: "左人右木：人木" },
-        { ch: "字", code: "JND", hint: "上宀下子：十弓木" },
-        { ch: "珠", code: "MGHJD", hint: "左王右朱：一土竹十木" },
-        { ch: "倉", code: "OIAR", hint: "人＋戈＋日＋口" },
-        { ch: "庫", code: "IJWJ", hint: "外广內車：戈十田十" },
-        { ch: "動", code: "HGKS", hint: "左重右力：竹土大力" },
-        { ch: "態", code: "IPP", hint: "上能下心：戈心心" },
-        { ch: "形", code: "MTHHH", hint: "左开右彡：一廿竹竹竹" },
+        { ch: "明", code: "AB", hint: "左右：日＋月" },
+        { ch: "休", code: "OD", hint: "左右：人＋木" },
+        { ch: "思", code: "WP", hint: "上下：田＋心" },
+        { ch: "好", code: "VND", hint: "左右：女＋子（弓木）" },
+        { ch: "字", code: "JND", hint: "上下：宀（十）＋子（弓木）" },
+        { ch: "花", code: "TOP", hint: "上下：艹（廿）＋化（人心）" },
+        { ch: "信", code: "OYMR", hint: "左右：亻（人）＋言（卜一口）" },
+        { ch: "態", code: "IPP", hint: "上下精簡：能（首尾戈心）＋心" },
+        { ch: "倉", code: "OIAR", hint: "上下：人＋戈＋日＋口" },
+        { ch: "庫", code: "IJWJ", hint: "包圍：广（戈）＋車（十田十）" },
+        { ch: "動", code: "HGKS", hint: "左右精簡：重（首尾竹土）＋力（大尸）" },
+        { ch: "清", code: "EQMB", hint: "左右：氵（水）＋青（手一月）" },
+        { ch: "國", code: "WIRM", hint: "包圍：囗（田）＋或（戈口一）" },
+        { ch: "珠", code: "MGHJD", hint: "左右五碼：王（一土）＋朱（竹十木）" },
+        { ch: "形", code: "MTHHH", hint: "左右五碼：开（一廿）＋彡（竹竹竹）" },
+        { ch: "語", code: "YRMMR", hint: "左右五碼：言（卜口）＋吾（一一口）" },
       ]
     },
     {
-      name: "進階取碼實戰",
-      items: [
-        { ch: "頡", code: "GRMBC", hint: "左吉右頁：土口一月金" },
-        { ch: "龍", code: "YBYSP", hint: "立月＋彎身：卜月卜尸心" },
-        { ch: "開", code: "ANMT", hint: "門＋开：日弓一廿" },
-        { ch: "始", code: "VIR", hint: "女＋台：女戈口" },
-        { ch: "練", code: "VFDWF", hint: "糸＋東：女火木田火" },
-        { ch: "習", code: "SMHA", hint: "羽＋白：尸一竹日" },
-        { ch: "關", code: "ANVIT", hint: "門內結構：日弓女戈廿" },
-        { ch: "鍵", code: "CNKQ", hint: "金＋建：金弓大手" },
-      ]
+      name: "進階常用字實戰（200字隨機）",
+      randomPool: true,
+      roundSize: 20,
+      items: []
     },
     {
       name: "自由組字沙盒（18,000 字）",
@@ -2075,6 +2095,31 @@ function initEmbeddedMingzhu() {
       items: []
     }
   ];
+
+  function buildPracticeRound(count = 20) {
+    const chars = Array.from(PRACTICE_POOL_CHARS);
+    for (let i = chars.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [chars[i], chars[j]] = [chars[j], chars[i]];
+    }
+    const items = [];
+    for (const ch of chars) {
+      if (items.length >= count) break;
+      const code = rt?.cjMap?.[ch];
+      if (!code) continue;
+      const parts = Array.from(code).map((k) => RADICALS[k]?.[0] || k).join("＋");
+      items.push({ ch, code, hint: `拆碼：${parts}` });
+    }
+    return items;
+  }
+
+  function refreshPracticeRound() {
+    const st = STAGES[stageIdx];
+    if (!st.randomPool) return;
+    st.items = buildPracticeRound(st.roundSize || 20);
+    itemIdx = 0;
+    loadCurrentItem();
+  }
 
   let rt = null;
   let stageIdx = 0;
@@ -2297,6 +2342,8 @@ function initEmbeddedMingzhu() {
 
     const guidedArea = document.getElementById("guided-area");
     const sbWrap = document.getElementById("sandbox-input-wrap");
+    const btnShuffle = document.getElementById("btn-shuffle");
+    if (btnShuffle) btnShuffle.style.display = st.randomPool ? "" : "none";
 
     if (st.sandbox) {
       guidedArea.style.display = "none";
@@ -2306,6 +2353,11 @@ function initEmbeddedMingzhu() {
       drawLive("OIAR", true);
       updateKeyboardHint();
       return;
+    }
+
+    if (st.randomPool && !st.items.length) {
+      st.items = buildPracticeRound(st.roundSize || 20);
+      itemIdx = 0;
     }
 
     guidedArea.style.display = "flex";
@@ -2330,7 +2382,12 @@ function initEmbeddedMingzhu() {
   function nextQuestion() {
     const st = STAGES[stageIdx];
     if (st.sandbox) return;
-    itemIdx = (itemIdx + 1) % st.items.length;
+    if (st.randomPool && itemIdx + 1 >= st.items.length) {
+      st.items = buildPracticeRound(st.roundSize || 20);
+      itemIdx = 0;
+    } else {
+      itemIdx = (itemIdx + 1) % st.items.length;
+    }
     loadCurrentItem();
   }
 
@@ -2509,6 +2566,7 @@ function initEmbeddedMingzhu() {
     document.getElementById("btn-clear").addEventListener("click", () => handleKey("ESCAPE"));
     document.getElementById("btn-submit").addEventListener("click", () => handleKey("SPACE"));
     document.getElementById("btn-next").addEventListener("click", () => nextQuestion());
+    document.getElementById("btn-shuffle").addEventListener("click", () => refreshPracticeRound());
 
     const sbInp = document.getElementById("sandbox-input");
     sbInp.addEventListener("input", () => drawLive(sbInp.value.trim(), false));
