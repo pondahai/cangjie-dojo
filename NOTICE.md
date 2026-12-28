@@ -1,6 +1,6 @@
 # 版權與出處聲明 (NOTICE)
 
-本儲存庫所內含之原版 DOS 執行檔（`SCG.EXE`、`SCGDEMO.EXE`、`DISP24.EXE`、`ABV.EXE`、`DEMO.EXE`、`DEMO1.EXE`、`CGA.EXE`、`CGB.EXE`）與第五代繁體倉頡碼表（`Cj5.txt` → `cj5_map.json`），著作權均歸屬原作者**朱邦復先生**、**朱邦復工作室（cbflabs.com）**及**文化傳信集團**所有。
+本儲存庫所內含之原版 DOS 執行檔（`SCG.EXE`、`SCGDEMO.EXE`、`DISP24.EXE`、`ABV.EXE`、`DEMO.EXE`、`DEMO1.EXE`、`CGA.EXE`、`CGB.EXE`）、第五代繁體倉頡碼表（`Cj5.txt` → `cj5_map.json`），以及開版圖（`og-banner.png`）所引用之朱邦復先生肖像原圖（`http://book.cbflabs.com/img/chu3.jpg`），著作權均歸屬原作者**朱邦復先生**、**朱邦復工作室（cbflabs.com）**及**文化傳信集團**所有。
 
 依據朱邦復工作室官網（`http://www.cbflabs.com/down/`）頁面底部所載聲明：
 
