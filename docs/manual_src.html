@@ -156,7 +156,7 @@
       底層引擎：朱邦復 1990 年代《明珠中文小字庫（SCG.EXE）》× 純 JavaScript 8086 微核心
     </p>
     <div class="cover-shot">
-      <img src="./preview_720p.png" alt="Cangjie Dojo 720p UI" />
+      <img src="../preview_720p.png" alt="Cangjie Dojo 720p UI" />
       <div class="cover-shot-cap">圖 1：倉頡道場 1280×720 單頁免捲動實景——頁面上每一個中文字與 26 顆鍵帽皆由 SCG.EXE 即時演算生成</div>
     </div>
   </div>
@@ -226,6 +226,20 @@
 
 <p><strong>核心取碼口訣</strong>：依「<strong>由上而下、由左而右、由外而內</strong>」順序取碼。獨體字最多取 <strong>4 碼</strong>（首、次、三、尾）；合體字分為<strong>字首（最多首尾 2 碼）＋字身（最多首、次、尾 3 碼）</strong>，全字最多 5 碼。</p>
 
+<h3>3.1 實戰拆字範例對照表</h3>
+<table>
+  <thead>
+    <tr><th style="width:18%;">結構類型</th><th style="width:20%;">範例字</th><th style="width:22%;">倉頡碼</th><th style="width:40%;">拆字步驟解析</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>獨體字 (1~4碼)</strong></td><td>文 / 小 / 朱 / 生</td><td><code>YK</code> / <code>NC</code> / <code>HJD</code> / <code>HQM</code></td><td>文=卜大；小=弓金；朱=竹十木；生=竹手一</td></tr>
+    <tr><td><strong>左右結構 (基本)</strong></td><td>明 / 休 / 好</td><td><code>AB</code> / <code>OD</code> / <code>VND</code></td><td>明=日+月；休=人(亻)+木；好=女+子(弓木)</td></tr>
+    <tr><td><strong>左右結構 (精簡)</strong></td><td>珠 / 動 / 頡 / 練</td><td><code>MGHJD</code> / <code>HGKS</code> / <code>GRMBC</code> / <code>VFDWF</code></td><td>珠=王(一土)+朱(竹十木)；動=重(竹土)+力(大尸)；頡=吉(土口)+頁(一月金)；練=糸(女火)+東(木田火)</td></tr>
+    <tr><td><strong>上下結構</strong></td><td>字 / 倉 / 態 / 習</td><td><code>JND</code> / <code>OIAR</code> / <code>IPP</code> / <code>SMHA</code></td><td>字=宀(十)+子(弓木)；倉=人+戈日口；態=能(戈心)+心；習=羽(尸一)+白(竹日)</td></tr>
+    <tr><td><strong>包圍結構 (外→內)</strong></td><td>庫 / 開 / 關</td><td><code>IJWJ</code> / <code>ANMT</code> / <code>ANVIT</code></td><td>庫=广(戈)+車(十田十)；開=門(日弓)+开(一廿)；關=門(日弓)+內(女戈廿)</td></tr>
+  </tbody>
+</table>
+
 <!-- PART 2 -->
 <div class="part-banner" style="margin-top:16px;">第二篇：底層原理與架構剖析（Architecture &amp; Principles）</div>
 
@@ -292,9 +306,11 @@
   這正是 <code>MOD1.ASM</code> 自動組字（<code>SINAUT</code> / <code>MUTAUT</code>）的真實工程邏輯：程式先以 <code>CALL SAVEH</code> 將<strong>字首</strong>暫存於 <code>NBUFH1</code>，接著以 <code>CALL BODY</code> 查 <code>T3/T4</code> <strong>優先驗證字身是否存在</strong>（查無直接報 <code>NERR=3</code> 省去白工）並將字身寫入 <code>NBUFDAT</code> 開頭，最後才在 <code>DELETE</code> 階段將字首縮放串接於尾端。因此「好（<code>VND</code>）」的 14 Bytes 基因流呈現為：<code>81 E1 E1 B5 05 BF B5 77 0D</code>（子）＋<code>0A 10 7F 0D 00</code>（女）。因最終點陣採位元 <code>OR</code> 疊加，繪製順序不影響成品；唯獨「明（<code>AB</code>）」因直接命中例外字表，才維持左「日」右「月」。
 </div>
 
-<h3>5.1 逐筆動畫與雙色高亮的實作原理</h3>
+<h3>5.1 逐筆動畫、細筆畫防失真與 Canvas 形態學後處理</h3>
 <p>
-  在 <code>libmingzhu.js</code> 執行 <code>LODSB</code> / <code>LODSW</code> 指令時，微核心會透過 <code>onGeneRead</code> 鉤子偵測 CPU 是否正從 <code>EG+000..EG+020</code>（<code>NBUFDAT</code>）讀取下一筆畫指令；一旦偵測到讀取且輸出點陣 <code>NBUFOUT</code> 已有變化，即自動擷取一張快照。前端繪製第 <code>i</code> 幀時，比對第 <code>i</code> 幀與第 <code>i-1</code> 幀的位元差，將既有像素畫成白色、本步新增像素畫成亮青色，忠實呈現 1990 年代原始程式的每一筆動作。
+  <strong>1. 逐筆動畫鉤子</strong>：在 <code>libmingzhu.js</code> 執行 <code>LODSB</code> / <code>LODSW</code> 時，<code>onGeneRead</code> 偵測 CPU 從 <code>EG+000..EG+020</code>（<code>NBUFDAT</code>）讀取下一筆畫指令且 <code>NBUFOUT</code> 變化時即擷取快照，比對前後幀位元差將本步新增像素繪為亮青色。<br/>
+  <strong>2. 細筆畫防失真</strong>：介面小字（<code>&le;17px</code>）自動改取原生 <code>15×16</code>（Mode 1）並 1:1 像素呈現，避免 <code>24×24</code> 鄰近縮小導致 1px 細線消失。<br/>
+  <strong>3. 6 種字重／特效（<code>sampleStyledGrid</code>）</strong>：標準（1:1）、纖細（2px 豎畫安全瘦身 1px）、微粗（2× 超取樣 +0.5px 膨脹）、粗黑（+1px 橫向膨脹）、空心（2× 四鄰域邊緣挖空）、斜體（Canvas 水平錯切 <code>-0.22</code>）。
 </p>
 
 <h2>第 6 章　擴充開發與版權聲明</h2>

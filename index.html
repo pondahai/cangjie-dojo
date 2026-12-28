@@ -584,28 +584,40 @@
           </ul>
         </div>
         <div class="m-sec">
-          <div class="m-sec-title"><mz-text px="15" color="#38bdf8">核心取碼口訣</mz-text></div>
+          <div class="m-sec-title"><mz-text px="15" color="#38bdf8">核心取碼口訣與實戰拆字範例</mz-text></div>
           <ul class="m-list">
-            <li><mz-text px="14">取碼順序：由上而下、由左而右、由外而內</mz-text></li>
-            <li><mz-text px="14">獨體字（連體字）：最多取四碼（首碼、次碼、三碼、尾碼）</mz-text></li>
-            <li><mz-text px="14">合體字（分體字）：拆為字首（最多取首尾兩碼）加字身（最多取首次尾三碼），合計最多五碼</mz-text></li>
+            <li><mz-text px="14">取碼順序：由上而下、由左而右、由外而內；先繁後簡、取碼最多五碼。</mz-text></li>
+            <li><b>[獨體字 1~4碼]</b> <mz-text px="14">文</mz-text><code>YK</code>(<mz-text px="14">卜大</mz-text>) / <mz-text px="14">小</mz-text><code>NC</code>(<mz-text px="14">弓金</mz-text>) / <mz-text px="14">朱</mz-text><code>HJD</code>(<mz-text px="14">竹十木</mz-text>) / <mz-text px="14">生</mz-text><code>HQM</code>(<mz-text px="14">竹手一</mz-text>)</li>
+            <li><b>[左右結構]</b> <mz-text px="14">明</mz-text><code>AB</code>(<mz-text px="14">日+月</mz-text>) / <mz-text px="14">休</mz-text><code>OD</code>(<mz-text px="14">人+木</mz-text>) / <mz-text px="14">好</mz-text><code>VND</code>(<mz-text px="14">女+弓木</mz-text>) / <mz-text px="14">珠</mz-text><code>MGHJD</code>(<mz-text px="14">王一土+朱竹十木</mz-text>)</li>
+            <li><b>[左右精簡]</b> <mz-text px="14">動</mz-text><code>HGKS</code>(<mz-text px="14">重取首尾竹土+力大尸</mz-text>) / <mz-text px="14">頡</mz-text><code>GRMBC</code>(<mz-text px="14">吉土口+頁一月金</mz-text>) / <mz-text px="14">練</mz-text><code>VFDWF</code>(<mz-text px="14">糸女火+東木田火</mz-text>)</li>
+            <li><b>[上下結構]</b> <mz-text px="14">字</mz-text><code>JND</code>(<mz-text px="14">十+子弓木</mz-text>) / <mz-text px="14">倉</mz-text><code>OIAR</code>(<mz-text px="14">人+戈日口</mz-text>) / <mz-text px="14">態</mz-text><code>IPP</code>(<mz-text px="14">能首尾戈心+心</mz-text>) / <mz-text px="14">習</mz-text><code>SMHA</code>(<mz-text px="14">羽尸一+白竹日</mz-text>)</li>
+            <li><b>[包圍結構]</b> <mz-text px="14">庫</mz-text><code>IJWJ</code>(<mz-text px="14">外广戈+內車十田十</mz-text>) / <mz-text px="14">開</mz-text><code>ANMT</code>(<mz-text px="14">門日弓+开一廿</mz-text>) / <mz-text px="14">關</mz-text><code>ANVIT</code>(<mz-text px="14">門日弓+內女戈廿</mz-text>)</li>
           </ul>
         </div>
       </div>
 
       <div class="manual-pane" id="m-arch">
         <div class="m-sec">
-          <div class="m-sec-title"><mz-text px="15" color="#38bdf8">零系統中文字型與即時組字</mz-text></div>
+          <div class="m-sec-title"><mz-text px="15" color="#38bdf8">1. 零系統中文字型與 8086 即時組字管線</mz-text></div>
           <ul class="m-list">
-            <li><mz-text px="14">本網頁完全不使用作業系統中文字型，全部漢字皆由瀏覽器內建八零八六微核心直接執行朱邦復原版明珠小字庫程式即時算出點陣。</mz-text></li>
+            <li><mz-text px="14">本網頁完全不使用作業系統中文字型，全部漢字皆由瀏覽器內建 8086 微核心直接執行朱邦復原版 83 KB 明珠小字庫程式即時算出點陣（每字約一千五百道指令，耗時不到一毫秒）。</mz-text></li>
             <li><mz-text px="14">內嵌字典檔不含任何像素圖片，僅作為介面中文翻譯成倉頡碼之純文字對照表；自由沙盒直接打倉頡碼時更完全不經此表。</mz-text></li>
-            <li><mz-text px="14">原版程式常駐記憶體僅八十餘千位元組，單字筆畫基因流平均僅八至十五位元組，利用起終點兩座標與四種反向控制碼壓縮所有筆畫。</mz-text></li>
+            <li><mz-text px="14">介面小字自動切換原生 15×16 模式一比一顯示，避免點陣縮小造成細筆畫消失；頂部風格選單另透過像素膨脹、瘦身、邊緣偵測與錯切即時產生纖細、微粗、粗黑、空心與斜體。</mz-text></li>
           </ul>
         </div>
         <div class="m-sec">
-          <div class="m-sec-title"><mz-text px="15" color="#fbbf24">解密：為何重播「好」會先畫「子」再畫「女」？</mz-text></div>
-          <p style="margin:4px 0;"><mz-text px="14">所有規則自動組字（如好、休、珠）在原版組語流程中，會先暫存字首，接著優先查詢並驗證字身是否存在，確認存在後先將字身指令寫入緩衝區開頭，最後才將字首縮放串接於尾端：</mz-text></p>
-          <div class="m-code">好 (VND): 81 E1 E1 B5 05 BF B5 77 0D [子] + 0A 10 7F 0D 00 [女]</div>
+          <div class="m-sec-title"><mz-text px="15" color="#4ade80">2. 15-bit 壓縮查表與兩點向量筆畫編碼</mz-text></div>
+          <ul class="m-list">
+            <li><mz-text px="14">五碼倉頡序碼前兩碼查 26×26 主索引表，後三碼（各五位元）左移打包進單一十六位元暫存器 BP，使比對只需一條指令。</mz-text></li>
+            <li><mz-text px="14">部件資料並非點陣圖，而是 16×16 虛擬網格上的起終點兩座標（每筆僅兩至三位元組）：正常筆順對應點、橫、直、撇、捺五種筆畫；不會出現的四種反向座標與小於 10H 的前導碼，則借用為折筆、彎鉤、口字框等控制指令！</mz-text></li>
+          </ul>
+          <div class="m-code">明 (AB, 8 B): 02 62 2B 03 90 EF 0D 00</div><br/>
+          <div class="m-code">朱 (HJD, 13 B): 87 1E 87 FE 41 25 43 C3 8F 80 17 0D 00</div>
+        </div>
+        <div class="m-sec">
+          <div class="m-sec-title"><mz-text px="15" color="#fbbf24">3. 解密：為何重播「好」會先畫「子」再畫「女」？</mz-text></div>
+          <p style="margin:4px 0;"><mz-text px="14">所有規則自動組字（如好、休、珠）在原版組語流程中，會先以 SAVEH 暫存字首，接著以 BODY 優先查詢並驗證字身是否存在（查無立刻報錯省去白工），確認存在後先將字身指令寫入緩衝區開頭，最後才在 DELETE 階段將字首縮放串接於尾端：</mz-text></p>
+          <div class="m-code">好 (VND, 14 B): 81 E1 E1 B5 05 BF B5 77 0D [子] + 0A 10 7F 0D 00 [女]</div>
           <p style="margin:6px 0 0 0;"><mz-text px="14">因最終點陣為位元疊加，繪製順序不影響成品；唯獨「明」直接命中例外字表，故維持左日右月順序。</mz-text></p>
         </div>
         <div class="m-sec">
