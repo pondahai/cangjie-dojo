@@ -320,7 +320,7 @@
     }
     .key-wide { width: 132px; padding-left: 0; gap: 6px; }
 
-    #sandbox-input-wrap { display: none; align-items: center; gap: 8px; flex: 1; }
+    #sandbox-input-wrap { display: none; align-items: center; gap: 8px; flex-shrink: 0; }
     #sandbox-input {
       background: #020617;
       border: 1px solid var(--accent);
@@ -331,6 +331,46 @@
       font-size: 14px;
       width: 120px;
       text-transform: uppercase;
+    }
+    #sandbox-rules {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+    }
+    .sb-rule-row {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 5px;
+      padding: 4px 8px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-height: 26px;
+      flex-shrink: 0;
+    }
+    .sb-rule-row.hl {
+      border-color: var(--gold);
+      background: rgba(251, 191, 36, 0.1);
+    }
+    .sb-rule-key {
+      font-weight: 700;
+      color: var(--gold);
+      font-size: 11px;
+      flex-shrink: 0;
+      min-width: 24px;
+    }
+    .sb-rule-empty {
+      background: #020617;
+      border: 1px dashed var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
     }
 
     #loading-overlay {
@@ -572,6 +612,8 @@
         <button class="btn" id="btn-sandbox-go"><mz-text px="13">組字動畫</mz-text></button>
       </div>
 
+      <div id="sandbox-rules"></div>
+
       <div class="rule-box" id="rule-box">
         <div class="rule-head">
           <span id="rule-key" style="font-weight:700;color:#fbbf24;">[A]</span>
@@ -771,7 +813,41 @@
     "g-spec": "#64748b"
   };
 
+  function renderSandboxRules(rawCode) {
+    const box = document.getElementById("sandbox-rules");
+    if (!box) return;
+    const keys = (rawCode || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 5);
+    box.innerHTML = "";
+    if (!keys) {
+      const empty = document.createElement("div");
+      empty.className = "sb-rule-empty";
+      empty.innerHTML = `<mz-text text="輸入一至五碼倉頡碼，此處將逐碼列出字根與取字原則" px="13" color="#94a3b8"></mz-text>`;
+      box.appendChild(empty);
+      return;
+    }
+    for (const k of keys) {
+      const info = RADICALS[k];
+      if (!info) continue;
+      const [, cls, label, desc] = info;
+      const row = document.createElement("div");
+      row.className = "sb-rule-row";
+      row.dataset.key = k;
+      row.style.borderLeftColor = GROUP_COLORS[cls] || "var(--accent)";
+      row.innerHTML =
+        `<span class="sb-rule-key">[${k}]</span>` +
+        `<mz-text text="${label}" px="12" color="#38bdf8"></mz-text>` +
+        `<mz-text text="${desc}" px="12" color="#cbd5e1"></mz-text>`;
+      box.appendChild(row);
+    }
+  }
+
   function showRadicalRule(key) {
+    if (STAGES[stageIdx]?.sandbox) {
+      document.querySelectorAll("#sandbox-rules .sb-rule-row").forEach((r) => {
+        r.classList.toggle("hl", !!key && r.dataset.key === key);
+      });
+      return;
+    }
     const info = RADICALS[key];
     const box = document.getElementById("rule-box");
     const keyEl = document.getElementById("rule-key");
@@ -1135,14 +1211,19 @@
 
     const guidedArea = document.getElementById("guided-area");
     const sbWrap = document.getElementById("sandbox-input-wrap");
+    const sbRules = document.getElementById("sandbox-rules");
+    const ruleBox = document.getElementById("rule-box");
     const btnShuffle = document.getElementById("btn-shuffle");
     if (btnShuffle) btnShuffle.style.display = st.randomPool ? "" : "none";
 
     if (st.sandbox) {
       guidedArea.style.display = "none";
       sbWrap.style.display = "flex";
+      sbRules.style.display = "flex";
+      ruleBox.style.display = "none";
       document.getElementById("mission-stats").textContent = "Sandbox";
       document.getElementById("sandbox-input").value = "OIAR";
+      renderSandboxRules("OIAR");
       drawLive("OIAR", true);
       updateKeyboardHint();
       return;
@@ -1155,6 +1236,8 @@
 
     guidedArea.style.display = "flex";
     sbWrap.style.display = "none";
+    sbRules.style.display = "none";
+    ruleBox.style.display = "flex";
     const item = st.items[itemIdx];
     const targetRes = rt.font.render(item.code, 3, false);
     MingzhuFont.drawToCanvas(document.getElementById("target-canvas"), targetRes, {
@@ -1190,12 +1273,18 @@
       const inp = document.getElementById("sandbox-input");
       if (k === "BACKSPACE") {
         inp.value = inp.value.slice(0, -1);
+        renderSandboxRules(inp.value);
         drawLive(inp.value.trim(), false);
       }
       else if (k === "SPACE" || k === "ENTER") drawLive(inp.value.trim(), true);
-      else if (k === "ESCAPE") { inp.value = ""; drawLive("", false); }
+      else if (k === "ESCAPE") {
+        inp.value = "";
+        renderSandboxRules("");
+        drawLive("", false);
+      }
       else if (/^[A-Z]$/.test(k) && inp.value.length < 5) {
         inp.value += k;
+        renderSandboxRules(inp.value);
         showRadicalRule(k);
         drawLive(inp.value, false);
       }
@@ -1362,7 +1451,10 @@
     document.getElementById("btn-shuffle").addEventListener("click", () => refreshPracticeRound());
 
     const sbInp = document.getElementById("sandbox-input");
-    sbInp.addEventListener("input", () => drawLive(sbInp.value.trim(), false));
+    sbInp.addEventListener("input", () => {
+      renderSandboxRules(sbInp.value);
+      drawLive(sbInp.value.trim(), false);
+    });
     document.getElementById("btn-sandbox-go").addEventListener("click", () => drawLive(sbInp.value.trim(), true));
 
     // Built-in Manual Modal handlers
