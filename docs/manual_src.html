@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<title>倉頡道場（Cangjie Dojo）使用與原理完全手冊</title>
+<style>
+  @page {
+    size: A4;
+    margin: 16mm 15mm 16mm 15mm;
+    @bottom-center {
+      content: "倉頡道場使用與原理完全手冊  |  第 " counter(page) " 頁 / 共 " counter(pages) " 頁";
+      font-family: "Microsoft JhengHei", sans-serif;
+      font-size: 8.5pt;
+      color: #64748b;
+    }
+  }
+  @page :first { margin: 0; @bottom-center { content: none; } }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    color: #1e293b;
+    font-size: 9.8pt;
+    line-height: 1.62;
+    margin: 0;
+    background: #fff;
+  }
+
+  .cover {
+    width: 210mm;
+    height: 297mm;
+    background: linear-gradient(155deg, #070d19 0%, #0f172a 55%, #172554 100%);
+    color: #f8fafc;
+    padding: 26mm 20mm 20mm 20mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    page-break-after: always;
+  }
+  .badge {
+    display: inline-block;
+    border: 1px solid #38bdf8;
+    color: #7dd3fc;
+    font-size: 9pt;
+    letter-spacing: 2px;
+    padding: 4px 12px;
+    border-radius: 4px;
+    margin-bottom: 14px;
+  }
+  .cover h1 { font-size: 27pt; margin: 0 0 10px 0; line-height: 1.28; color: #fff; }
+  .cover .sub { font-size: 12.5pt; color: #cbd5e1; margin: 0 0 22px 0; line-height: 1.6; }
+  .cover-shot {
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    border-radius: 8px;
+    padding: 8px;
+    text-align: center;
+  }
+  .cover-shot img { width: 100%; border-radius: 5px; display: block; }
+  .cover-shot-cap { font-size: 8.5pt; color: #94a3b8; margin-top: 6px; }
+  .cover-foot {
+    border-top: 1px solid rgba(148, 163, 184, 0.3);
+    padding-top: 12px;
+    font-size: 8.8pt;
+    color: #94a3b8;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .part-banner {
+    background: #0f172a;
+    color: #38bdf8;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 11.5pt;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin: 4px 0 12px 0;
+    page-break-after: avoid;
+  }
+  h2 {
+    font-size: 14.5pt;
+    color: #0f172a;
+    border-bottom: 2px solid #0284c7;
+    padding-bottom: 4px;
+    margin: 14px 0 10px 0;
+    page-break-after: avoid;
+  }
+  h3 { font-size: 11.2pt; color: #0369a1; margin: 11px 0 5px 0; page-break-after: avoid; }
+  p { margin: 0 0 8px 0; text-align: justify; }
+  ul, ol { margin: 4px 0 9px 0; padding-left: 20px; }
+  li { margin-bottom: 3px; }
+  .page-break { page-break-before: always; }
+
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 12px 0; font-size: 8.8pt; page-break-inside: avoid; }
+  th { background: #1e293b; color: #fff; text-align: left; padding: 6px 8px; }
+  td { border: 1px solid #cbd5e1; padding: 5.5px 8px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-size: 8.6pt;
+  }
+  pre {
+    font-family: Consolas, "Courier New", monospace;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 9px 11px;
+    border-radius: 6px;
+    font-size: 8.2pt;
+    line-height: 1.46;
+    margin: 7px 0 11px 0;
+    page-break-inside: avoid;
+  }
+  .callout {
+    background: #f0f9ff;
+    border-left: 4px solid #0284c7;
+    padding: 9px 12px;
+    border-radius: 0 6px 6px 0;
+    margin: 9px 0 12px 0;
+    page-break-inside: avoid;
+  }
+  .callout-gold {
+    background: #fffbeb;
+    border-left: 4px solid #d97706;
+    padding: 9px 12px;
+    border-radius: 0 6px 6px 0;
+    margin: 9px 0 12px 0;
+    page-break-inside: avoid;
+  }
+  .figure {
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 8px;
+    background: #fff;
+    margin: 8px 0 12px 0;
+    text-align: center;
+    page-break-inside: avoid;
+  }
+  .figure-cap { font-size: 8.3pt; color: #475569; margin-top: 5px; }
+  .pill { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 8.2pt; font-weight: 700; color: #fff; }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <div>
+    <div class="badge">USER MANUAL &amp; ARCHITECTURE GUIDE</div>
+    <h1>倉頡道場（Cangjie Dojo）<br/>使用與原理完全手冊</h1>
+    <p class="sub">
+      零系統中文字型（Zero-System-Chinese-Font）互動式倉頡學習系統<br/>
+      底層引擎：朱邦復 1990 年代《明珠中文小字庫（SCG.EXE）》× 純 JavaScript 8086 微核心
+    </p>
+    <div class="cover-shot">
+      <img src="./preview_720p.png" alt="Cangjie Dojo 720p UI" />
+      <div class="cover-shot-cap">圖 1：倉頡道場 1280×720 單頁免捲動實景——頁面上每一個中文字與 26 顆鍵帽皆由 SCG.EXE 即時演算生成</div>
+    </div>
+  </div>
+  <div class="cover-foot">
+    <div>專案路徑：cangjie-dojo/（純靜態獨立專案）</div>
+    <div>版本日期：2026-12-28</div>
+  </div>
+</div>
+
+<!-- PART 1 -->
+<div class="part-banner">第一篇：使用指南（Usage Guide）</div>
+
+<h2>第 1 章　啟動方式與介面導覽</h2>
+
+<h3>1.1 啟動方式（單檔雙擊即玩／雲端部署皆適用）</h3>
+<ul>
+  <li><strong>單一純 HTML 檔直接雙擊（最推薦）</strong>：直接雙擊 <code>cangjie-dojo-standalone.html</code>（357.8 KB），已將 <code>libmingzhu.js</code>、<code>SCG.EXE</code>（Base64）與 13,187 字 <code>cj5_map</code> 全部內嵌，<strong>免伺服器、免 <code>serve.bat</code>、免連網、免系統中文字型</strong>，複製到任何電腦或手機皆可離線即開即玩（修改後執行 <code>python build_single_html.py</code> 即可重包）。</li>
+  <li><strong>分離檔開發／部署模式</strong>：Windows 雙擊 <code>serve.bat</code>（自動開啟 <code>http://localhost:8090/</code>），或執行 <code>python -m http.server 8090</code>；亦可直接部署至 GitHub Pages、Cloudflare Pages 或 Netlify。</li>
+</ul>
+
+<h3>1.2 畫面五大核心區塊</h3>
+<ol>
+  <li><strong>頂部整合控制列</strong>：由左至右依序為品牌標章、5 個模式切換分頁（<code>1 字根</code>、<code>2 獨體</code>、<code>3 合體</code>、<code>4 實戰</code>、<code>* 自由組字</code>）、<code>提示：開/關</code>、<code>網格：開/關</code>、以及 4 種點陣解析度選單（<code>24×24</code>、<code>22×24</code>、<code>15×16</code>、<code>15×15</code>）。</li>
+  <li><strong>左中「關卡任務區」</strong>：呈現金色目標字、拆字提示、自動鎖定當題碼數上限的輸入槽位、<strong>即時「字根取字原則提示卡」</strong>（按鍵、退格或滑鼠移至鍵盤時即時顯示該字根四色分類與輔助字形），以及 <code>清除 (Esc)</code>、<code>送出 (Space)</code>、<code>下一題 (Enter)</code>。</li>
+  <li><strong>右中「動態組字畫布與基因面板」</strong>：即時顯示目前輸入碼由 <code>SCG.EXE</code> 算出的點陣字形；右上角提供慢速重播、單步前進／後退與速度切換；右側同步顯示 <code>8086</code> 執行指令數與真實記憶體 <code>NBUFDAT</code> 基因流。</li>
+  <li><strong>底部「四色互動倉頡鍵盤」</strong>：支援滑鼠點擊與實體鍵盤同步輸入；開啟提示時，下一個該按的鍵會以<strong>金色光暈</strong>高亮導引。</li>
+  <li><strong>全站 Hover DNA 基因透視</strong>：滑鼠移到<strong>網頁上任何一個中文字</strong>（含按鈕、標題、鍵帽），都會自動浮出該字的 24×24 放大點陣、倉頡五代碼與 <code>NBUFDAT</code> 基因位元組。</li>
+</ol>
+
+<h2>第 2 章　五種學習模式與快捷鍵操作</h2>
+
+<table>
+  <thead>
+    <tr><th style="width:14%;">分頁</th><th style="width:20%;">模式名稱</th><th style="width:12%;">收錄量</th><th style="width:54%;">學習重點與練習方式</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>1 字根</strong></td><td>基本字根與鍵位</td><td>15 題</td><td>記憶哲理、筆畫、人身、字形四大類基礎單碼鍵位（如 <code>日 A</code>、<code>月 B</code>、<code>山 U</code>）。</td></tr>
+    <tr><td><strong>2 獨體</strong></td><td>獨體字取碼原則</td><td>8 題</td><td>練習連體字「首、次、尾」取碼（最多 4 碼，如 <code>中 L</code>、<code>文 YK</code>、<code>朱 HJD</code>、<code>生 HQM</code>）。</td></tr>
+    <tr><td><strong>3 合體</strong></td><td>合體字：字首＋字身</td><td>10 題</td><td>練習左右、上下、包圍拆字（如 <code>明 AB</code>、<code>好 VND</code>、<code>珠 MGHJD</code>、<code>倉 OIAR</code>、<code>庫 IJWJ</code>）。</td></tr>
+    <tr><td><strong>4 實戰</strong></td><td>進階取碼實戰</td><td>8 題</td><td>3～5 碼高難度常用字（如 <code>頡 GRMBC</code>、<code>龍 YBYSP</code>、<code>練 VFDWF</code>、<code>關 ANVIT</code>）。</td></tr>
+    <tr><td><strong>* 自由組字</strong></td><td>自由組字沙盒</td><td>約 18,000 字</td><td>輸入任意 1～5 碼倉頡碼，即時測試全套明珠小字庫並觀看逐筆動態組字。</td></tr>
+  </tbody>
+</table>
+
+<h3>2.1 操作快捷鍵與逐筆動畫控制</h3>
+<ul>
+  <li><strong><code>A</code>～<code>Z</code></strong>：輸入倉頡字根（每打一碼，右側畫布即刻預覽該部分碼所對應的字形）。</li>
+  <li><strong><code>Space</code>（空白鍵）</strong>：作答中按空白鍵送出驗證；答對後系統<strong>不會自動跳題</strong>，而是慢速播放逐筆動畫並亮起綠色「下一題」，此時再按 <code>Space</code> 可重複觀看動畫。</li>
+  <li><strong><code>Enter</code></strong>：答對後按 <code>Enter</code> 前往下一題；<strong><code>Backspace</code> / <code>Esc</code></strong> 則即時退格（同步刷新畫布、基因流與取字原則）與全部清除。</li>
+  <li><strong>動畫控制列</strong>：<code>▶ 重播</code>（作答前也可點擊先看目標字組字過程）、<code>◀</code> / <code>▶|</code>（單步檢視每一筆）、三段速度（<code>慢 0.85s</code> / <code>中 0.55s</code> / <code>快 0.26s</code>）。畫布上<strong>亮青色</strong>表示該步剛繪製的新筆畫，<strong>白色</strong>表示先前已繪製之筆畫。</li>
+</ul>
+
+<h2>第 3 章　倉頡四色鍵盤速查與取碼規則</h2>
+
+<table>
+  <thead>
+    <tr><th style="width:16%;">分類</th><th style="width:84%;">對應鍵位與字根</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><span class="pill" style="background:#0284c7;">哲理類</span></td><td><code>A</code> 日　<code>B</code> 月　<code>C</code> 金　<code>D</code> 木　<code>E</code> 水　<code>F</code> 火　<code>G</code> 土</td></tr>
+    <tr><td><span class="pill" style="background:#7c3aed;">筆畫類</span></td><td><code>H</code> 竹　<code>I</code> 戈　<code>J</code> 十　<code>K</code> 大　<code>L</code> 中　<code>M</code> 一　<code>N</code> 弓</td></tr>
+    <tr><td><span class="pill" style="background:#059669;">人身類</span></td><td><code>O</code> 人　<code>P</code> 心　<code>Q</code> 手　<code>R</code> 口</td></tr>
+    <tr><td><span class="pill" style="background:#d97706;">字形類</span></td><td><code>S</code> 尸　<code>T</code> 廿　<code>U</code> 山　<code>V</code> 女　<code>W</code> 田　<code>Y</code> 卜</td></tr>
+    <tr><td><span class="pill" style="background:#475569;">特殊鍵</span></td><td><code>Z</code> 難（複雜字根替代）　<code>X</code> 重（選取重碼字）</td></tr>
+  </tbody>
+</table>
+
+<p><strong>核心取碼口訣</strong>：依「<strong>由上而下、由左而右、由外而內</strong>」順序取碼。獨體字最多取 <strong>4 碼</strong>（首、次、三、尾）；合體字分為<strong>字首（最多首尾 2 碼）＋字身（最多首、次、尾 3 碼）</strong>，全字最多 5 碼。</p>
+
+<!-- PART 2 -->
+<div class="part-banner" style="margin-top:16px;">第二篇：底層原理與架構剖析（Architecture &amp; Principles）</div>
+
+<h2>第 4 章　「零系統中文字型」網頁架構原理</h2>
+
+<p>
+  倉頡道場刻意不在 CSS 中指定任何作業系統中文字型，全站每一個中文字（標題、按鈕、說明與 26 顆鍵帽）皆透過自訂元件 <code>&lt;mz-text&gt;</code> 由朱邦復原版 <code>SCG.EXE</code> 演算法即時算圖並快取顯示：
+</p>
+
+<div class="figure">
+  <svg viewBox="0 0 740 110" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family: 'Microsoft JhengHei', Consolas, sans-serif;">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+      </marker>
+    </defs>
+    <rect x="8" y="20" width="145" height="64" rx="6" fill="#1e293b"/>
+    <text x="80" y="45" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">&lt;mz-text&gt; 標籤</text>
+    <text x="80" y="65" text-anchor="middle" fill="#cbd5e1" font-size="9.5">如：倉頡道場</text>
+
+    <line x1="153" y1="52" x2="188" y2="52" stroke="#475569" stroke-width="1.8" marker-end="url(#ar)"/>
+
+    <rect x="191" y="20" width="155" height="64" rx="6" fill="#0284c7"/>
+    <text x="268" y="45" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">cj5_map.json 查表</text>
+    <text x="268" y="64" text-anchor="middle" fill="#e0f2fe" font-size="9.2">13,187 官方五代倉頡碼</text>
+    <text x="268" y="77" text-anchor="middle" fill="#bae6fd" font-size="8.8">命中率 99.96%</text>
+
+    <line x1="346" y1="52" x2="381" y2="52" stroke="#475569" stroke-width="1.8" marker-end="url(#ar)"/>
+
+    <rect x="384" y="20" width="165" height="64" rx="6" fill="#0f766e"/>
+    <text x="466" y="45" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">libmingzhu.js 微核心</text>
+    <text x="466" y="64" text-anchor="middle" fill="#ccfbf1" font-size="9.2">執行原版 SCG.EXE INT 60H</text>
+    <text x="466" y="77" text-anchor="middle" fill="#99f6e4" font-size="8.8">~1,529 ops / 字 (&lt;0.6ms)</text>
+
+    <line x1="549" y1="52" x2="584" y2="52" stroke="#475569" stroke-width="1.8" marker-end="url(#ar)"/>
+
+    <rect x="587" y="20" width="145" height="64" rx="6" fill="#334155"/>
+    <text x="659" y="45" text-anchor="middle" fill="#4ade80" font-size="11" font-weight="700">Canvas 快取輸出</text>
+    <text x="659" y="64" text-anchor="middle" fill="#e2e8f0" font-size="9.2">任意著色 + 像素銳化</text>
+    <text x="659" y="77" text-anchor="middle" fill="#94a3b8" font-size="8.8">綁定 Hover DNA 透視</text>
+  </svg>
+  <div class="figure-cap">圖 2：倉頡道場全站中文字「零系統字型」即時渲染管線</div>
+</div>
+
+<div class="callout">
+  <strong>觀念釐清：內嵌了 <code>cj5_map</code> 字典，還是「現場即時組字」嗎？</strong><br/>
+  <strong>是的，100% 現場即時組字！</strong> <code>cj5_map</code> 裡<strong>不含任何圖片或像素</strong>，它僅是「Unicode 中文 → 倉頡碼」的純文字翻譯表（如 <code>"好":"VND"</code>），供網頁介面把標題與說明文字翻成倉頡碼；真正畫出每一個中文字 24×24 點陣的，完全是瀏覽器內建之 8086 微核心現場跑 <code>SCG.EXE</code> 演算法即時算出的結果（且在自由沙盒輸入倉頡碼時完全不經此表）。
+</div>
+
+<h2>第 5 章　純 JS 8086 微核心與動態組字演算法解密</h2>
+
+<p>
+  <code>libmingzhu.js</code> 內建零相依之 16-bit 8086 實模式 CPU，將 83 KB 的原版 <code>SCG.EXE</code> 載入模擬 1 MB 記憶體（段 <code>0x1000</code>）並執行其 TSR 初始化，攔截 <code>INT 60H</code> 入口位址（<code>2432:0025</code>）。其內部運作分為三階段：
+</p>
+
+<ol>
+  <li><strong>15-bit 壓縮查表（<code>MOD1.ASM</code>）</strong>：輸入 5 Bytes 倉頡序碼（<code>A=1..Z=26</code>），前 2 碼查 <code>26×26</code> 主索引，後 3 碼（各 5 bits）移位打包進單一 16-bit 暫存器 <code>BP</code>。先掃描例外字表，若無命中則進入「規則自動組字」。</li>
+  <li><strong>兩點向量筆畫編碼（<code>MOD2.ASM</code>）</strong>：每個部件以 16×16 網格上的起終點 <code>(X1,Y1)-(X2,Y2)</code> 記錄（每筆畫僅 2～3 Bytes）。由左至右／由上至下對應<strong>點、橫、直、撇、捺</strong>，其餘 <strong>4 種反向座標</strong>與小於 <code>10H</code> 前導碼則借用來當作折筆、彎鉤、口字框等控制指令，使全字基因流平均僅 <strong>8～15 Bytes</strong>。</li>
+  <li><strong>光柵化與統一 4-Byte 步距（<code>MO24.ASM</code> / <code>MOD2.ASM</code>）</strong>：依尺寸模式（<code>0~3</code>）畫入 <code>EG+0B0H</code>（<code>NBUFOUT</code>），4 種模式皆採統一每列 4 Bytes（MSB-left）排列。</li>
+</ol>
+
+<div class="callout-gold">
+  <strong>常見疑問解密：為何重播「好（<code>VND</code>）」時，會先畫右側「子」、再畫左側「女」？</strong><br/>
+  這正是 <code>MOD1.ASM</code> 自動組字（<code>SINAUT</code> / <code>MUTAUT</code>）的真實工程邏輯：程式先以 <code>CALL SAVEH</code> 將<strong>字首</strong>暫存於 <code>NBUFH1</code>，接著以 <code>CALL BODY</code> 查 <code>T3/T4</code> <strong>優先驗證字身是否存在</strong>（查無直接報 <code>NERR=3</code> 省去白工）並將字身寫入 <code>NBUFDAT</code> 開頭，最後才在 <code>DELETE</code> 階段將字首縮放串接於尾端。因此「好（<code>VND</code>）」的 14 Bytes 基因流呈現為：<code>81 E1 E1 B5 05 BF B5 77 0D</code>（子）＋<code>0A 10 7F 0D 00</code>（女）。因最終點陣採位元 <code>OR</code> 疊加，繪製順序不影響成品；唯獨「明（<code>AB</code>）」因直接命中例外字表，才維持左「日」右「月」。
+</div>
+
+<h3>5.1 逐筆動畫與雙色高亮的實作原理</h3>
+<p>
+  在 <code>libmingzhu.js</code> 執行 <code>LODSB</code> / <code>LODSW</code> 指令時，微核心會透過 <code>onGeneRead</code> 鉤子偵測 CPU 是否正從 <code>EG+000..EG+020</code>（<code>NBUFDAT</code>）讀取下一筆畫指令；一旦偵測到讀取且輸出點陣 <code>NBUFOUT</code> 已有變化，即自動擷取一張快照。前端繪製第 <code>i</code> 幀時，比對第 <code>i</code> 幀與第 <code>i-1</code> 幀的位元差，將既有像素畫成白色、本步新增像素畫成亮青色，忠實呈現 1990 年代原始程式的每一筆動作。
+</p>
+
+<h2>第 6 章　擴充開發與版權聲明</h2>
+
+<ul>
+  <li><strong>自訂題庫</strong>：開啟 <code>index.html</code> 編輯 <code>STAGES</code> 陣列即可增減練習字與拆字提示。</li>
+  <li><strong>在其他網頁重複使用 <code>libmingzhu</code></strong>：複製 <code>libmingzhu/</code> 資料夾後，於 HTML 引入即可使用：</li>
+</ul>
+<pre>&lt;script type="module"&gt;
+  import { MingzhuRuntime, defineMzTextElement, renderAllMzText } from "./libmingzhu/mz-text.js";
+  defineMzTextElement();
+  await MingzhuRuntime.init("./libmingzhu");
+  renderAllMzText();
+&lt;/script&gt;
+&lt;mz-text px="24" color="#38bdf8"&gt;明珠動態中文字形引擎&lt;/mz-text&gt;</pre>
+
+<div class="callout">
+  <strong>版權與非商業轉載聲明</strong>：本專案內含之 <code>SCG.EXE</code> 與 <code>cj5_map.json</code> 原始資料著作權歸屬<strong>朱邦復先生／朱邦復工作室（cbflabs.com）</strong>所有。依原站聲明歡迎註明出處後轉載，嚴禁以商業行為牟利。
+</div>
+
+</body>
+</html>

@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>朱邦復動態中文字形產生器 — 網頁版線上模擬展示</title>
+  <link rel="stylesheet" href="https://v8.js-dos.com/latest/js-dos.css" />
+  <script src="https://v8.js-dos.com/latest/js-dos.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-2: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22d3ee;
+      --warn-bg: #451a03;
+      --warn-border: #d97706;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: linear-gradient(90deg, #0f172a 0%, #172554 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .brand p {
+      margin: 2px 0 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    #file-warn {
+      display: none;
+      background: var(--warn-bg);
+      border-bottom: 1px solid var(--warn-border);
+      color: #fde68a;
+      padding: 10px 22px;
+      font-size: 0.88rem;
+    }
+    #file-warn code {
+      background: rgba(0,0,0,0.35);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: Consolas, monospace;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 22px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 8px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+    .tab-btn:hover {
+      color: var(--text);
+      background: rgba(255,255,255,0.04);
+    }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    .tab-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-family: Consolas, monospace;
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+      padding: 1px 5px;
+      border-radius: 4px;
+      margin-left: 5px;
+    }
+
+    /* Main Layout */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      gap: 16px;
+      padding: 16px 22px 22px 22px;
+      max-width: 1520px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    @media (max-width: 1024px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .stage-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 560px;
+    }
+    .stage-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+    .stage-title {
+      font-weight: 700;
+      color: var(--text);
+    }
+    .stage-sub {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-left: 8px;
+      font-family: Consolas, monospace;
+    }
+    #dos-wrapper {
+      flex: 1;
+      position: relative;
+      background: #000000;
+      min-height: 500px;
+      display: flex;
+    }
+    #dos-container {
+      width: 100%;
+      height: 540px;
+    }
+
+    /* Gallery View */
+    #gallery-view {
+      display: none;
+      padding: 18px;
+      overflow-y: auto;
+      background: #0f172a;
+    }
+    #gallery-view h2 {
+      margin: 0 0 10px 0;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+    #gallery-view img {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+      background: #fff;
+    }
+
+    /* Sidebar */
+    aside {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .side-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .side-card h3 {
+      margin: 0 0 8px 0;
+      font-size: 0.95rem;
+      color: var(--accent);
+      border-bottom: 1px solid rgba(51, 65, 85, 0.7);
+      padding-bottom: 6px;
+    }
+    .side-card p, .side-card li {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+    .side-card ul {
+      margin: 6px 0 0 0;
+      padding-left: 18px;
+    }
+    kbd {
+      background: var(--panel-2);
+      border: 1px solid #475569;
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-family: Consolas, monospace;
+      font-size: 0.8rem;
+      color: #f8fafc;
+    }
+
+    .cj-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .cj-item {
+      background: var(--panel-2);
+      border: 1px solid rgba(71, 85, 105, 0.7);
+      border-radius: 6px;
+      padding: 5px 6px;
+      text-align: center;
+      font-size: 0.82rem;
+    }
+    .cj-char {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #ffffff;
+      display: block;
+    }
+    .cj-code {
+      font-family: Consolas, monospace;
+      font-size: 0.76rem;
+      color: var(--accent-2);
+    }
+
+    footer {
+      text-align: center;
+      padding: 10px 20px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: var(--panel);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>朱邦復動態中文字形產生器 — 網頁版線上模擬展示</h1>
+    <p>純靜態 WebAssembly (js-dos v8) ｜ 1990s《明珠中文小字庫》＆《明珠中文系統》＆ 2010《文傳字庫測試程式》</p>
+  </div>
+  <div class="header-actions">
+    <a class="btn" href="../index.html" style="border-color:#4ade80;color:#4ade80;">倉頡道場（全站明珠組字版）</a>
+    <button class="btn" id="btn-restart" title="重新啟動目前 DOS 程式">重新啟動目前程式</button>
+    <a class="btn" href="../docs/Mingzhu_Font_Generator_Architecture_ZH.pdf" target="_blank">技術原理白皮書 (PDF)</a>
+  </div>
+</header>
+
+<div id="file-warn">
+  偵測到以 <code>file://</code> 開啟頁面：瀏覽器安全原則會封鎖 WebAssembly 與 <code>.jsdos</code> 載入。請改為執行 <code>web\serve.bat</code>（或在 <code>web/</code> 執行 <code>python -m http.server 8080</code> 後開啟 <code>http://localhost:8080</code>），或直接部署至 GitHub Pages。
+</div>
+
+<nav class="tabs" id="tabs">
+  <button class="tab-btn active" data-id="scg_demo">明珠小字庫 <span class="tab-badge">SCGDEMO</span></button>
+  <button class="tab-btn" data-id="scg_disp24">24×24 顯示器 <span class="tab-badge">DISP24</span></button>
+  <button class="tab-btn" data-id="abv">1990 明珠中文系統 <span class="tab-badge">ABV</span></button>
+  <button class="tab-btn" data-id="demo1">2010 速度測試 <span class="tab-badge">DEMO1</span></button>
+  <button class="tab-btn" data-id="demo">2010 字形組合 <span class="tab-badge">DEMO</span></button>
+  <button class="tab-btn" data-id="cga">Big5 DOS 字庫 <span class="tab-badge">CGA</span></button>
+  <button class="tab-btn" data-id="gallery">實測圖庫與架構 <span class="tab-badge">PNG</span></button>
+</nav>
+
+<main>
+  <section class="stage-card">
+    <div class="stage-toolbar">
+      <div>
+        <span class="stage-title" id="stage-title">明珠中文小字庫（SCG.EXE + SCGDEMO.EXE）</span>
+        <span class="stage-sub" id="stage-sub">bundles/scg_demo.jsdos</span>
+      </div>
+      <div style="font-size:0.78rem; color:#94a3b8;">點擊畫面即可使用鍵盤操作</div>
+    </div>
+
+    <div id="dos-wrapper">
+      <div id="dos-container"></div>
+    </div>
+
+    <div id="gallery-view">
+      <h2>1. 原版 SCG.EXE INT 60H 實測輸出（24×24，共 16 字）</h2>
+      <img src="./assets/mingzhu_showcase.png" alt="Mingzhu 24x24 Showcase" />
+      <h2>2. 同一組倉頡碼跨 4 種解析度實測對照（15×15 / 15×16 / 22×24 / 24×24）</h2>
+      <img src="./assets/size_comparison.png" alt="SCG 4-Size Comparison" />
+    </div>
+  </section>
+
+  <aside>
+    <div class="side-card" id="guide-card">
+      <h3>目前程式說明與操作</h3>
+      <div id="guide-content"></div>
+    </div>
+
+    <div class="side-card">
+      <h3>倉頡碼速查小抄（測試用）</h3>
+      <p style="margin:0 0 6px 0;">在 <code>SCGDEMO</code> 或 <code>DISP24</code> 中輸入英文字母後按 <kbd>Space</kbd> 即可即時組字：</p>
+      <div class="cj-grid">
+        <div class="cj-item"><span class="cj-char">朱</span><span class="cj-code">HJD</span></div>
+        <div class="cj-item"><span class="cj-char">邦</span><span class="cj-code">QJNL</span></div>
+        <div class="cj-item"><span class="cj-char">復</span><span class="cj-code">HOAE</span></div>
+        <div class="cj-item"><span class="cj-char">明</span><span class="cj-code">AB</span></div>
+        <div class="cj-item"><span class="cj-char">珠</span><span class="cj-code">MGHJD</span></div>
+        <div class="cj-item"><span class="cj-char">中</span><span class="cj-code">L</span></div>
+        <div class="cj-item"><span class="cj-char">文</span><span class="cj-code">YK</span></div>
+        <div class="cj-item"><span class="cj-char">倉</span><span class="cj-code">OIAR</span></div>
+        <div class="cj-item"><span class="cj-char">頡</span><span class="cj-code">GRMBC</span></div>
+        <div class="cj-item"><span class="cj-char">字</span><span class="cj-code">JND</span></div>
+        <div class="cj-item"><span class="cj-char">庫</span><span class="cj-code">IJWJ</span></div>
+        <div class="cj-item"><span class="cj-char">龍</span><span class="cj-code">YBYSP</span></div>
+      </div>
+    </div>
+
+    <div class="side-card">
+      <h3>版權與出處</h3>
+      <p style="margin:0;">
+        所有 DOS 程式與字形資料著作權均屬<strong>朱邦復先生／朱邦復工作室（cbflabs.com）</strong>所有。依原站聲明歡迎註明出處後轉載，嚴禁商業營利。
+      </p>
+    </div>
+  </aside>
+</main>
+
+<footer>
+  cbflabs-font-archeology ｜ Powered by js-dos v8 (WebAssembly) ｜ 僅供數位考古與非商業研究使用
+</footer>
+
+<script>
+  if (location.protocol === "file:") {
+    document.getElementById("file-warn").style.display = "block";
+  }
+
+  const PROGRAMS = {
+    scg_demo: {
+      title: "明珠中文小字庫互動版（SCG.EXE + SCGDEMO.EXE）",
+      url: "./bundles/scg_demo.jsdos",
+      guide: `
+        <p>先常駐 <code>SCG.EXE</code>（80.86 KB，掛載 <code>INT 60H</code>，含約 18,000 繁體漢字），再啟動官方示範程式 <code>SCGDEMO.EXE</code>。</p>
+        <ul>
+          <li>點擊模擬畫面取得鍵盤焦點。</li>
+          <li>直接輸入<strong>英文倉頡碼</strong>（如 <code>AB</code>）後按 <kbd>Space</kbd> 輸出中文字形。</li>
+          <li>取重碼字可加輸入 <code>X</code>；按 <kbd>ESC</kbd> 結束返回 DOS。</li>
+        </ul>
+      `
+    },
+    scg_disp24: {
+      title: "明珠小字庫 24×24 VGA 顯示器（SCG.EXE + DISP24.EXE）",
+      url: "./bundles/scg_disp24.jsdos",
+      guide: `
+        <p>切換至 VGA 640×480 模式（<code>INT 10H AX=12H</code>），直接將 <code>INT 60H</code> 產生的點陣繪製於螢幕。</p>
+        <ul>
+          <li>按數字鍵 <kbd>0</kbd>～<kbd>3</kbd> 即時切換字形尺寸（<code>0</code>=15×15、<code>1</code>=15×16、<code>2</code>=22×24、<code>3</code>=24×24）。</li>
+          <li>輸入倉頡英文字母（如 <code>HJD</code>）後按 <kbd>Space</kbd> 立即顯示。</li>
+          <li>按 <kbd>ESC</kbd> 離開返回 DOS。</li>
+        </ul>
+      `
+    },
+    abv: {
+      title: "1990 明珠中文系統（ABV.EXE，功能近似聚珍系統）",
+      url: "./bundles/abv.jsdos",
+      guide: `
+        <p>朱邦復於 1990 年回台依「博愛中文系統」改寫之早期<strong>明珠中文系統</strong>，功能與深圳「聚珍系統」相似（不含大字庫與幕前排版），內建文書、表格、資料庫與通訊功能。</p>
+        <ul>
+          <li>按 <kbd>Enter</kbd> 進入／返回系統主畫面。</li>
+          <li>使用 <kbd>←</kbd> <kbd>→</kbd> 方向鍵切換應用程式。</li>
+          <li>隨時可按 <kbd>F1</kbd> 查閱系統內建操作說明。</li>
+        </ul>
+      `
+    },
+    demo1: {
+      title: "2010 字庫速度測試程式（DEMO1.EXE）",
+      url: "./bundles/demo1.jsdos",
+      guide: `
+        <p>2010 年隨文傳向量字庫釋出之 Big5 字庫組字速度與顯示測試程式（官網 <code>id=487</code>，留言 #9776）。</p>
+        <ul>
+          <li>點擊畫面後依螢幕提示按鍵操作。</li>
+          <li>如需重播測試流程，點右上角「重新啟動目前程式」。</li>
+        </ul>
+      `
+    },
+    demo: {
+      title: "2010 動態字形組合展示（DEMO.EXE）",
+      url: "./bundles/demo.jsdos",
+      guide: `
+        <p>朱邦復測試動態字形千萬種組合用之展示程式（官網 <code>id=487</code>）。</p>
+        <ul>
+          <li>點擊畫面取得焦點並依提示鍵盤操作。</li>
+        </ul>
+      `
+    },
+    cga: {
+      title: "Big5 DOS 字庫測試（CGA.EXE / CGB.EXE）",
+      url: "./bundles/cga.jsdos",
+      guide: `
+        <p>含大五碼（Big5）之 DOS 態字庫執行檔（磁碟內亦附 <code>CGB.EXE</code>，離開後可手動輸入 <code>CGB</code> 執行）。</p>
+        <ul>
+          <li>點擊畫面後透過鍵盤互動。</li>
+        </ul>
+      `
+    },
+    gallery: {
+      title: "實測圖庫與架構剖析",
+      url: null,
+      guide: `
+        <p>此頁展示透過本機 Python + Unicorn Engine 直接執行原版 <code>SCG.EXE INT 60H</code> 產出之位元精確點陣實測圖。</p>
+        <ul>
+          <li>上方可點「技術原理白皮書 (PDF)」閱讀完整 8 頁組字演算法與記憶體區段剖析。</li>
+        </ul>
+      `
+    }
+  };
+
+  let currentId = null;
+  let currentDos = null;
+
+  async function stopCurrentDos() {
+    if (currentDos && typeof currentDos.stop === "function") {
+      try { await currentDos.stop(); } catch (e) { console.warn("js-dos stop:", e); }
+    }
+    currentDos = null;
+  }
+
+  async function switchTab(id) {
+    const prog = PROGRAMS[id];
+    if (!prog) return;
+    currentId = id;
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.id === id);
+    });
+    document.getElementById("stage-title").textContent = prog.title;
+    document.getElementById("stage-sub").textContent = prog.url || "Static Assets";
+    document.getElementById("guide-content").innerHTML = prog.guide;
+
+    const dosWrap = document.getElementById("dos-wrapper");
+    const gallery = document.getElementById("gallery-view");
+    const restartBtn = document.getElementById("btn-restart");
+
+    await stopCurrentDos();
+
+    if (!prog.url) {
+      dosWrap.style.display = "none";
+      gallery.style.display = "block";
+      restartBtn.style.display = "none";
+      return;
+    }
+
+    gallery.style.display = "none";
+    dosWrap.style.display = "flex";
+    restartBtn.style.display = "inline-block";
+
+    // Recreate a clean mount node for js-dos v8
+    dosWrap.innerHTML = '<div id="dos-container"></div>';
+    const container = document.getElementById("dos-container");
+
+    if (typeof Dos !== "function") {
+      container.innerHTML = '<div style="padding:24px;color:#fca5a5;">無法載入 js-dos v8（請確認網路連線可存取 https://v8.js-dos.com/latest/js-dos.js）。</div>';
+      return;
+    }
+
+    currentDos = Dos(container, {
+      url: prog.url,
+      autoStart: true,
+      theme: "dark"
+    });
+  }
+
+  document.getElementById("tabs").addEventListener("click", (e) => {
+    const btn = e.target.closest(".tab-btn");
+    if (btn && btn.dataset.id) {
+      switchTab(btn.dataset.id);
+    }
+  });
+
+  document.getElementById("btn-restart").addEventListener("click", () => {
+    if (currentId && PROGRAMS[currentId].url) {
+      switchTab(currentId);
+    }
+  });
+
+  // Auto-load first tab on startup
+  window.addEventListener("DOMContentLoaded", () => {
+    switchTab("scg_demo");
+  });
+</script>
+</body>
+</html>
