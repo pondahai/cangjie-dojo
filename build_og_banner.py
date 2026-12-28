@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 sys.path.insert(0, os.path.abspath("./cbflabs-font-archeology/demo/python"))
 from scg_render import MingzhuSCG
 
-PORTRAIT_SRC = os.path.abspath("./cangjie-dojo/chu3_src.jpg")
+PORTRAIT_SRC = r"C:\Users\USER\.gemini\antigravity-cli\brain\3544a3bf-2f77-482a-89a5-161ec49ff227\.user_uploaded\uploaded_media_1798448509159.png"
 SCG_EXE = os.path.abspath("./cangjie-dojo/libmingzhu/SCG.EXE")
 OUT_PATH = os.path.abspath("./cangjie-dojo/og-banner.png")
 
@@ -25,21 +25,21 @@ WHITE = (248, 250, 252)
 SLATE = (148, 163, 184)
 
 
-def make_8bit_portrait(src_path: str, low_res: int = 96, out_size: int = 448) -> Image.Image:
+def make_8bit_portrait(src_path: str, low_res: int = 72, out_size: int = 448) -> Image.Image:
     im = Image.open(src_path).convert("RGB")
     w, h = im.size
-    # Tight head-and-shoulders square crop around Chu Bong-Foo's face in chu3.jpg
-    side = int(w * 0.64)
-    cx = int(w * 0.50)
-    left = max(0, cx - side // 2)
-    top = int(h * 0.015)
+    # Square crop centered on Chu Bong-Foo's face
+    side = min(w, h)
+    cx = int(w * 0.47)
+    left = max(0, min(w - side, cx - side // 2))
+    top = max(0, (h - side) // 2)
     im = im.crop((left, top, left + side, top + side))
     im = ImageEnhance.Contrast(im).enhance(1.15)
-    im = ImageEnhance.Sharpness(im).enhance(1.3)
-    # Downscale to authentic low-res 96x96 pixel grid
+    im = ImageEnhance.Sharpness(im).enhance(1.25)
+    # Downscale to authentic chunky 8-bit pixel grid
     small = im.resize((low_res, low_res), Image.Resampling.BILINEAR)
-    # Quantize to crisp 32-color 8-bit retro VGA palette with Floyd-Steinberg dithering
-    quant = small.quantize(colors=32, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG).convert("RGB")
+    # Quantize to crisp 24-color 8-bit retro VGA palette with Floyd-Steinberg dithering
+    quant = small.quantize(colors=24, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG).convert("RGB")
     # Nearest-neighbor upscale for razor-sharp chunky 8-bit pixels
     return quant.resize((out_size, out_size), Image.Resampling.NEAREST)
 
@@ -81,7 +81,7 @@ def main():
         draw.rectangle([cx, cy, cx + 12, cy + 12], fill=GOLD)
 
     # Left: 8-bit Chu Bong-Foo portrait inside crisp pixel frame
-    portrait = make_8bit_portrait(PORTRAIT_SRC, low_res=96, out_size=448)
+    portrait = make_8bit_portrait(PORTRAIT_SRC, low_res=72, out_size=448)
     px0, py0 = 64, 91
     draw.rectangle([px0 - 8, py0 - 8, px0 + 448 + 7, py0 + 448 + 7], fill=(15, 23, 42), outline=CYAN, width=4)
     canvas.paste(portrait, (px0, py0))
