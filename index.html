@@ -798,7 +798,7 @@
     D: ["木", "g-phil", "哲理・木", "木 / 寸 / 也 / 皮 / 十字帶撇捺"],
     E: ["水", "g-phil", "哲理・水", "水 / 三點水 / 又 / 氺 / 冰點"],
     F: ["火", "g-phil", "哲理・火", "火 / 四點底 / 小頭 / 光上"],
-    G: ["土", "g-phil", "哲理・土", "土 / 士 / 干 / 十字加底橫"],
+    G: ["土", "g-phil", "哲理・土", "土 / 士 / 十字加底橫"],
     H: ["竹", "g-stroke", "筆畫・竹", "竹 / 雙人旁 / 短撇 / 白頭"],
     I: ["戈", "g-stroke", "筆畫・戈", "戈 / 广 / 私 / 單點 / 斜勾"],
     J: ["十", "g-stroke", "筆畫・十", "十 / 寶蓋 / 垂直交叉形"],
@@ -1183,21 +1183,27 @@
   function drawLive(code, animate = false) {
     stopAnim();
     const canvas = document.getElementById("live-canvas");
-    if (!code) {
+    // The engine takes 1-5 Cangjie letters or one ASCII symbol; anything else draws an unrelated glyph
+    const valid = /^([A-Za-z]{1,5}|[!-~])$/.test(code);
+    if (!valid) {
       canvas.width = 168; canvas.height = 168;
       const ctx = canvas.getContext("2d");
       ctx.fillStyle = "#020617";
       ctx.fillRect(0, 0, 168, 168);
       document.getElementById("frame-indicator").textContent = "Step: - / -";
       document.getElementById("dna-code").textContent = "-";
-      document.getElementById("dna-status").textContent = "-";
+      document.getElementById("dna-status").innerHTML = code
+        ? '<span style="color:#f87171">INVALID</span>'
+        : "-";
       document.getElementById("dna-ins").textContent = "-";
       document.getElementById("dna-hex").textContent = "--";
       lastRenderRes = null;
       return;
     }
 
-    const res = rt.font.render(code, sizeMode, true);
+    let res = rt.font.render(code, sizeMode, true);
+    // For some codes the engine reports success but draws nothing
+    if (res.found && !res.bitmap.some((v) => v)) res = { ...res, found: false, bitmap: null, frames: null };
     lastRenderRes = res;
 
     document.getElementById("dna-code").textContent = res.code;
@@ -1243,6 +1249,7 @@
     const ruleBox = document.getElementById("rule-box");
     const btnShuffle = document.getElementById("btn-shuffle");
     if (btnShuffle) btnShuffle.style.display = st.randomPool ? "" : "none";
+    document.getElementById("btn-next").style.display = st.sandbox ? "none" : "";
 
     if (st.sandbox) {
       guidedArea.style.display = "none";
