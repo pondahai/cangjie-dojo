@@ -162,7 +162,7 @@
   </div>
   <div class="cover-foot">
     <div>專案路徑：cangjie-dojo/（純靜態獨立專案）</div>
-    <div>版本日期：2026-12-28</div>
+    <div>版本日期：2026-12-29</div>
   </div>
 </div>
 
@@ -173,14 +173,14 @@
 
 <h3>1.1 啟動方式（單檔雙擊即玩／雲端部署皆適用）</h3>
 <ul>
-  <li><strong>單一純 HTML 檔直接雙擊（最推薦）</strong>：直接雙擊 <code>cangjie-dojo-standalone.html</code>（357.8 KB），已將 <code>libmingzhu.js</code>、<code>SCG.EXE</code>（Base64）與 13,187 字 <code>cj5_map</code> 全部內嵌，<strong>免伺服器、免 <code>serve.bat</code>、免連網、免系統中文字型</strong>，複製到任何電腦或手機皆可離線即開即玩（修改後執行 <code>python build_single_html.py</code> 即可重包）。</li>
+  <li><strong>單一純 HTML 檔直接雙擊（最推薦）</strong>：直接雙擊 <code>cangjie-dojo-standalone.html</code>（約 386 KB），已將 <code>libmingzhu.js</code>、<code>SCG.EXE</code>（Base64）與 13,187 字 <code>cj5_map</code> 全部內嵌，<strong>免伺服器、免 <code>serve.bat</code>、免連網、免系統中文字型</strong>，複製到任何電腦或手機皆可離線即開即玩（修改後執行 <code>python build_single_html.py</code> 即可重包）。</li>
   <li><strong>分離檔開發／部署模式</strong>：Windows 雙擊 <code>serve.bat</code>（自動開啟 <code>http://localhost:8090/</code>），或執行 <code>python -m http.server 8090</code>；亦可直接部署至 GitHub Pages、Cloudflare Pages 或 Netlify。</li>
 </ul>
 
 <h3>1.2 畫面五大核心區塊</h3>
 <ol>
-  <li><strong>頂部整合控制列</strong>：由左至右依序為品牌標章、5 個模式切換分頁（<code>1 字根</code>、<code>2 獨體</code>、<code>3 合體</code>、<code>4 實戰</code>、<code>* 自由組字</code>）、<code>提示：開/關</code>、<code>網格：開/關</code>、以及 4 種點陣解析度選單（<code>24×24</code>、<code>22×24</code>、<code>15×16</code>、<code>15×15</code>）。</li>
-  <li><strong>左中「關卡任務區」</strong>：呈現金色目標字、拆字提示、自動鎖定當題碼數上限的輸入槽位、<strong>即時「字根取字原則提示卡」</strong>（按鍵、退格或滑鼠移至鍵盤時即時顯示該字根四色分類與輔助字形），以及 <code>清除 (Esc)</code>、<code>送出 (Space)</code>、<code>下一題 (Enter)</code>。</li>
+  <li><strong>頂部整合控制列</strong>：由左至右依序為品牌標章、5 個模式切換分頁（<code>1 字根</code>、<code>2 獨體</code>、<code>3 合體</code>、<code>4 實戰</code>、<code>* 自由組字</code>）、<code>提示：開/關</code>、<code>網格：開/關</code>、4 種點陣解析度選單（<code>24×24</code>、<code>22×24</code>、<code>15×16</code>、<code>15×15</code>）、4 種全頁筆畫粗細（<code>細</code>、<code>標準</code>、<code>微粗</code>、<code>加粗</code>），以及 <code>說明手冊</code>。</li>
+  <li><strong>左中「關卡任務區」</strong>：呈現金色目標字、拆字提示、自動鎖定當題碼數上限的輸入槽位、<strong>即時「字根取字原則提示卡」</strong>（按鍵、退格或滑鼠移至鍵盤時即時顯示該字根四色分類與輔助字形），以及 <code>清除 (Esc)</code>、<code>送出 (Space)</code>、<code>下一題 (Enter)</code>。切換到「自由組字」時，此區改為<strong>逐碼字根列表</strong>，依序列出每一碼的字根分類與輔助字形。</li>
   <li><strong>右中「動態組字畫布與基因面板」</strong>：即時顯示目前輸入碼由 <code>SCG.EXE</code> 算出的點陣字形；右上角提供慢速重播、單步前進／後退與速度切換；右側同步顯示 <code>8086</code> 執行指令數與真實記憶體 <code>NBUFDAT</code> 基因流。</li>
   <li><strong>底部「四色互動倉頡鍵盤」</strong>：支援滑鼠點擊與實體鍵盤同步輸入；開啟提示時，下一個該按的鍵會以<strong>金色光暈</strong>高亮導引。</li>
   <li><strong>全站 Hover DNA 基因透視</strong>：滑鼠移到<strong>網頁上任何一個中文字</strong>（含按鈕、標題、鍵帽），都會自動浮出該字的 24×24 放大點陣、倉頡五代碼與 <code>NBUFDAT</code> 基因位元組。</li>
@@ -193,11 +193,11 @@
     <tr><th style="width:14%;">分頁</th><th style="width:20%;">模式名稱</th><th style="width:12%;">收錄量</th><th style="width:54%;">學習重點與練習方式</th></tr>
   </thead>
   <tbody>
-    <tr><td><strong>1 字根</strong></td><td>基本字根與鍵位</td><td>15 題</td><td>記憶哲理、筆畫、人身、字形四大類基礎單碼鍵位（如 <code>日 A</code>、<code>月 B</code>、<code>山 U</code>）。</td></tr>
-    <tr><td><strong>2 獨體</strong></td><td>獨體字取碼原則</td><td>8 題</td><td>練習連體字「首、次、尾」取碼（最多 4 碼，如 <code>中 L</code>、<code>文 YK</code>、<code>朱 HJD</code>、<code>生 HQM</code>）。</td></tr>
-    <tr><td><strong>3 合體</strong></td><td>合體字：字首＋字身</td><td>10 題</td><td>練習左右、上下、包圍拆字（如 <code>明 AB</code>、<code>好 VND</code>、<code>珠 MGHJD</code>、<code>倉 OIAR</code>、<code>庫 IJWJ</code>）。</td></tr>
-    <tr><td><strong>4 實戰</strong></td><td>進階取碼實戰</td><td>8 題</td><td>3～5 碼高難度常用字（如 <code>頡 GRMBC</code>、<code>龍 YBYSP</code>、<code>練 VFDWF</code>、<code>關 ANVIT</code>）。</td></tr>
-    <tr><td><strong>* 自由組字</strong></td><td>自由組字沙盒</td><td>約 18,000 字</td><td>輸入任意 1～5 碼倉頡碼，即時測試全套明珠小字庫並觀看逐筆動態組字。</td></tr>
+    <tr><td><strong>1 字根</strong></td><td>基本字根與鍵位</td><td>24 題</td><td>完整熟悉哲理、筆畫、人身、字形全部 24 顆基礎單碼鍵位（如 <code>日 A</code>、<code>月 B</code>、<code>山 U</code>）。</td></tr>
+    <tr><td><strong>2 獨體</strong></td><td>獨體字取碼原則</td><td>12 題</td><td>練習連體字「首、次、三、尾」取碼（最多 4 碼，如 <code>中 L</code>、<code>文 YK</code>、<code>朱 HJD</code>、<code>重 HJWG</code>、<code>事 JLLN</code>）。</td></tr>
+    <tr><td><strong>3 合體</strong></td><td>合體字：字首＋字身</td><td>20 題</td><td>練習左右、上下、包圍拆字與精簡規則，完整涵蓋全部 24 字根（如 <code>明 AB</code>、<code>好 VND</code>、<code>珠 MGHJD</code>、<code>倉 OIAR</code>、<code>庫 IJWJ</code>）。</td></tr>
+    <tr><td><strong>4 實戰</strong></td><td>進階常用字實戰</td><td>200 字池<br/>（每輪 20 題）</td><td>從 200 個高頻繁體字中每輪隨機抽 20 題，可點「換一組」重抽，或關閉提示盲打（如 <code>頡 GRMBC</code>、<code>龍 YBYSP</code>、<code>練 VFDWF</code>、<code>關 ANVIT</code>）。</td></tr>
+    <tr><td><strong>* 自由組字</strong></td><td>自由組字沙盒</td><td>約 18,000 字</td><td>輸入任意 1～5 碼倉頡碼，即時測試全套明珠小字庫、觀看逐筆動態組字，並逐碼列出字根與取字原則。</td></tr>
   </tbody>
 </table>
 
@@ -310,7 +310,7 @@
 <p>
   <strong>1. 逐筆動畫鉤子</strong>：在 <code>libmingzhu.js</code> 執行 <code>LODSB</code> / <code>LODSW</code> 時，<code>onGeneRead</code> 偵測 CPU 從 <code>EG+000..EG+020</code>（<code>NBUFDAT</code>）讀取下一筆畫指令且 <code>NBUFOUT</code> 變化時即擷取快照，比對前後幀位元差將本步新增像素繪為亮青色。<br/>
   <strong>2. 細筆畫防失真</strong>：介面小字（<code>&le;17px</code>）自動改取原生 <code>15×16</code>（Mode 1）並 1:1 像素呈現，避免 <code>24×24</code> 鄰近縮小導致 1px 細線消失。<br/>
-  <strong>3. 6 種字重／特效（<code>sampleStyledGrid</code>）</strong>：標準（1:1）、纖細（2px 豎畫安全瘦身 1px）、微粗（2× 超取樣 +0.5px 膨脹）、粗黑（+1px 橫向膨脹）、空心（2× 四鄰域邊緣挖空）、斜體（Canvas 水平錯切 <code>-0.22</code>）。
+  <strong>3. 字重／特效（<code>sampleStyledGrid</code>）</strong>：頂部選單提供 4 種——細（2px 豎畫安全瘦身 1px）、標準（1:1）、微粗（2× 超取樣 +0.5px 膨脹）、加粗（+1px 橫向膨脹）。另有空心（2× 四鄰域邊緣挖空）與斜體（Canvas 水平錯切 <code>-0.22</code>）僅供程式呼叫，介面未提供選項。
 </p>
 
 <h2>第 6 章　擴充開發與版權聲明</h2>
