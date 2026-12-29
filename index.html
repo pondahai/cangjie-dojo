@@ -1019,6 +1019,8 @@
   let glyphStyle = "normal";
   let speedMs = 550;
   let tries = 0, correct = 0;
+  let scoredItem = null;     // question already answered correctly; redoing it no longer scores
+  let answerCounted = false; // current wrong answer already counted; cleared by any edit
   let animTimer = null;
   let lastRenderRes = null;
   let currentFrameIdx = 0;
@@ -1220,10 +1222,17 @@
     }
   }
 
+  function updateStats() {
+    const acc = tries ? Math.round((correct / tries) * 100) : 100;
+    document.getElementById("mission-stats").textContent =
+      `${itemIdx + 1} / ${STAGES[stageIdx].items.length} | Acc: ${acc}%`;
+  }
+
   function loadCurrentItem() {
     stopAnim();
     const st = STAGES[stageIdx];
     typed = "";
+    answerCounted = false;
     solvedCurrent = false;
     document.getElementById("btn-next").classList.remove("ready-next");
     document.getElementById("mission-title").setText(st.name);
@@ -1265,8 +1274,7 @@
 
     document.getElementById("target-hint-text").setText(showHint ? `${item.hint}（${item.code}）` : "盲打模式：請看左側目標字");
     document.getElementById("feedback-mz").setText("輸入對應倉頡碼後按空白鍵");
-    const acc = tries ? Math.round((correct / tries) * 100) : 100;
-    document.getElementById("mission-stats").textContent = `${itemIdx + 1} / ${st.items.length} | Acc: ${acc}%`;
+    updateStats();
     renderSlots();
     // Show rule for first hinted key (if hint is ON), else generic prompt
     showRadicalRule(showHint ? item.code[0] : null);
@@ -1277,6 +1285,7 @@
   function nextQuestion() {
     const st = STAGES[stageIdx];
     if (st.sandbox) return;
+    scoredItem = null;
     if (st.randomPool && itemIdx + 1 >= st.items.length) {
       st.items = buildPracticeRound(st.roundSize || 20);
       itemIdx = 0;
@@ -1318,6 +1327,7 @@
     const target = st.items[itemIdx];
     if (k === "ESCAPE") {
       typed = "";
+      answerCounted = false;
       solvedCurrent = false;
       document.getElementById("btn-next").classList.remove("ready-next");
       document.getElementById("feedback-mz").setText("輸入對應倉頡碼後按空白鍵");
@@ -1331,6 +1341,7 @@
       solvedCurrent = false;
       document.getElementById("btn-next").classList.remove("ready-next");
       typed = typed.slice(0, -1);
+      answerCounted = false;
       document.getElementById("feedback-mz").setText("輸入對應倉頡碼後按空白鍵");
       showRadicalRule(typed ? typed[typed.length - 1] : (showHint ? target.code[0] : null));
       renderSlots();
@@ -1344,15 +1355,18 @@
         return;
       }
       if (!typed) return;
-      tries++;
-      if (typed === target.code) {
-        correct++;
+      const isCorrect = typed === target.code;
+      if (scoredItem !== target && !answerCounted) {
+        tries++;
+        if (isCorrect) { correct++; scoredItem = target; }
+        answerCounted = true;
+        updateStats();
+      }
+      if (isCorrect) {
         solvedCurrent = true;
         renderSlots("ok");
         document.getElementById("btn-next").classList.add("ready-next");
         document.getElementById("feedback-mz").setText("正確！可點重播或按回車下一題");
-        const acc = Math.round((correct / tries) * 100);
-        document.getElementById("mission-stats").textContent = `${itemIdx + 1} / ${st.items.length} | Acc: ${acc}%`;
         drawLive(engineCode(target), true);
         updateKeyboardHint();
       } else {
@@ -1369,6 +1383,7 @@
         return;
       }
       typed += k;
+      answerCounted = false;
       showRadicalRule(k);
       renderSlots();
       drawLive(typed === target.code ? engineCode(target) : typed, false);
