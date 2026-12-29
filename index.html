@@ -1507,7 +1507,9 @@
         return;
       }
       if (document.activeElement === sbInp) {
-        if (e.key === "Enter") drawLive(sbInp.value.trim(), true);
+        // Letters and Backspace edit the field natively; an IME may still need its own keys
+        const action = { Enter: "ENTER", " ": "SPACE", Escape: "ESCAPE" }[e.key];
+        if (action && !e.isComposing) { e.preventDefault(); handleKey(action); }
         return;
       }
       if (e.key === " ") { e.preventDefault(); handleKey("SPACE"); }
