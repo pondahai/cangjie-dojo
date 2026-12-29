@@ -4,7 +4,7 @@
  * Loads the authentic 1990s 16-bit DOS SCG.EXE (83 KB) into a self-contained 8086 real-mode micro-core,
  * invokes its INT 60H handler directly in <0.15ms per glyph, and returns:
  *  - 100% bit-exact bitmaps (15x15, 15x16, 22x24, 24x24) for ~18,000 Traditional Chinese chars + ASCII
- *  - Authentic NBUFDAT intermediate stroke gene byte stream (8-15 bytes/char)
+ *  - Authentic NBUFDAT intermediate stroke gene byte stream (27 bytes/char on average)
  *  - Optional stroke-by-stroke animation frames captured directly from NBUFOUT during rasterization
  *
  * Zero dependencies. Works in both Browser (ES Modules) and Node.js.

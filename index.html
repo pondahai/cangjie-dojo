@@ -49,6 +49,35 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    /* Never flash system-font text before the engine has drawn it */
+    mz-text:not([data-ready]) { visibility: hidden; }
+
+    /* Engine-drawn dropdown (replaces native select, whose popup is system-font only) */
+    mz-select { display: inline-flex; }
+    mz-select .btn { gap: 2px; white-space: nowrap; }
+    .mz-select-arrow {
+      width: 0;
+      height: 0;
+      margin-left: 4px;
+      border: 4px solid transparent;
+      border-top: 5px solid currentColor;
+      border-bottom: 0;
+    }
+    .mz-select-list {
+      display: none;
+      position: fixed;
+      z-index: 7000;
+      background: var(--panel-2);
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      padding: 3px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    }
+    .mz-select-list.open { display: block; }
+    .mz-select-option { padding: 5px 10px; border-radius: 4px; cursor: pointer; white-space: nowrap; }
+    .mz-select-option[aria-selected="true"] { background: rgba(56, 189, 248, 0.2); }
+    .mz-select-option.active { background: rgba(56, 189, 248, 0.38); }
+
     /* Compact Single-Row Top Bar */
     header {
       background: linear-gradient(90deg, #0b1120 0%, #172554 100%);
@@ -464,7 +493,7 @@
         width: 100%;
       }
       .brand img { width: 15px !important; height: 16px !important; }
-      .badge-zero, #btn-grid, #sel-size { display: none; }
+      .badge-zero, #btn-grid, #sel-size, .mz-select-prefix { display: none; }
       .controls { gap: 3px; flex-wrap: nowrap; }
       .controls .btn { padding: 3px 5px; font-size: 10px; }
       .stage-tabs {
@@ -568,18 +597,8 @@
   <div class="controls">
     <button class="btn active" id="btn-hint"><mz-text px="13">提示：開</mz-text></button>
     <button class="btn active" id="btn-grid"><mz-text px="13">網格：開</mz-text></button>
-    <select class="btn" id="sel-size" title="Resolution">
-      <option value="3" selected>24×24</option>
-      <option value="2">22×24</option>
-      <option value="1">15×16</option>
-      <option value="0">15×15</option>
-    </select>
-    <select class="btn" id="sel-style" title="全頁筆畫粗細">
-      <option value="thin">筆畫：細</option>
-      <option value="normal" selected>筆畫：標準</option>
-      <option value="medium">筆畫：微粗</option>
-      <option value="bold">筆畫：加粗</option>
-    </select>
+    <mz-select id="sel-size" value="3" options="3:24×24|2:22×24|1:15×16|0:15×15" aria-label="點陣解析度" data-tip="點陣解析度"></mz-select>
+    <mz-select id="sel-style" value="normal" prefix="筆畫：" options="thin:細|normal:標準|medium:微粗|bold:加粗" aria-label="全頁筆畫粗細" data-tip="全頁筆畫粗細"></mz-select>
     <button class="btn" id="btn-manual" style="border-color:#fbbf24;color:#fbbf24;"><mz-text px="13" color="#fbbf24">說明手冊</mz-text></button>
   </div>
 </header>
@@ -635,14 +654,10 @@
       <div class="card-head">
         <mz-text px="15" color="#4ade80">動態組字展示與基因</mz-text>
         <div class="anim-bar">
-          <button class="btn" id="btn-prev-step" title="上一筆">◀</button>
-          <button class="btn active" id="btn-animate" title="重播逐筆動畫">▶ <mz-text px="13">重播</mz-text></button>
-          <button class="btn" id="btn-next-step" title="下一筆">▶|</button>
-          <select class="btn" id="sel-speed" title="動畫速度">
-            <option value="850">慢 0.85s</option>
-            <option value="550" selected>中 0.55s</option>
-            <option value="260">快 0.26s</option>
-          </select>
+          <button class="btn" id="btn-prev-step" aria-label="上一筆" data-tip="上一筆"><mz-text px="13">◀</mz-text></button>
+          <button class="btn active" id="btn-animate" aria-label="重播逐筆動畫" data-tip="重播逐筆動畫"><mz-text px="13">▶重播</mz-text></button>
+          <button class="btn" id="btn-next-step" aria-label="下一筆" data-tip="下一筆"><mz-text px="13">▶|</mz-text></button>
+          <mz-select id="sel-speed" value="550" options="850:慢 0.85s|550:中 0.55s|260:快 0.26s" aria-label="動畫速度" data-tip="動畫速度"></mz-select>
         </div>
       </div>
 
@@ -658,8 +673,8 @@
           <div style="margin-top:4px;"><mz-text px="13" color="#4ade80">基因流</mz-text> <code>NBUFDAT</code>:</div>
           <div class="dna-hex" id="dna-hex">--</div>
           <div style="margin-top:5px;font-size:10.5px;color:#94a3b8;">
-            <span style="color:#38bdf8;">■</span> <mz-text px="12" color="#38bdf8">本步新增筆畫</mz-text>
-            &nbsp;<span style="color:#f8fafc;">■</span> <mz-text px="12" color="#cbd5e1">已繪筆畫</mz-text>
+            <mz-text px="12" color="#38bdf8">■</mz-text> <mz-text px="12" color="#38bdf8">本步新增筆畫</mz-text>
+            &nbsp;<mz-text px="12" color="#f8fafc">■</mz-text> <mz-text px="12" color="#cbd5e1">已繪筆畫</mz-text>
           </div>
         </div>
       </div>
@@ -709,7 +724,7 @@
             <li><code>Space</code> <mz-text px="14">送出驗證；答對後不會自動跳題，再按空白鍵可無限重播動畫</mz-text></li>
             <li><code>Enter</code> <mz-text px="14">答對後前往下一題</mz-text></li>
             <li><code>Backspace / Esc</code> <mz-text px="14">即時退格刷新畫布與取字原則 / 清除重填</mz-text></li>
-            <li><code>◀ / ▶ 重播 / ▶|</code> <mz-text px="14">單步前後檢視每一筆畫，並可切換三段播放速度（亮青色為本步新增筆畫）</mz-text></li>
+            <li><code><mz-text px="14">◀ / ▶重播 / ▶|</mz-text></code> <mz-text px="14">單步前後檢視每一筆畫，並可切換三段播放速度（亮青色為本步新增筆畫）</mz-text></li>
             <li><mz-text px="14">全站基因透視：滑鼠移至網頁上任意中文字，即浮出倉頡碼與基因流</mz-text></li>
           </ul>
         </div>
@@ -719,22 +734,22 @@
         <div class="m-sec">
           <div class="m-sec-title"><mz-text px="15" color="#fbbf24">倉頡四色鍵盤速查</mz-text></div>
           <ul class="m-list">
-            <li><span style="color:#38bdf8;">■</span> <mz-text px="14">哲理類</mz-text>：<code>A</code><mz-text px="14">日</mz-text> <code>B</code><mz-text px="14">月</mz-text> <code>C</code><mz-text px="14">金</mz-text> <code>D</code><mz-text px="14">木</mz-text> <code>E</code><mz-text px="14">水</mz-text> <code>F</code><mz-text px="14">火</mz-text> <code>G</code><mz-text px="14">土</mz-text></li>
-            <li><span style="color:#a78bfa;">■</span> <mz-text px="14">筆畫類</mz-text>：<code>H</code><mz-text px="14">竹</mz-text> <code>I</code><mz-text px="14">戈</mz-text> <code>J</code><mz-text px="14">十</mz-text> <code>K</code><mz-text px="14">大</mz-text> <code>L</code><mz-text px="14">中</mz-text> <code>M</code><mz-text px="14">一</mz-text> <code>N</code><mz-text px="14">弓</mz-text></li>
-            <li><span style="color:#34d399;">■</span> <mz-text px="14">人身類</mz-text>：<code>O</code><mz-text px="14">人</mz-text> <code>P</code><mz-text px="14">心</mz-text> <code>Q</code><mz-text px="14">手</mz-text> <code>R</code><mz-text px="14">口</mz-text></li>
-            <li><span style="color:#fbbf24;">■</span> <mz-text px="14">字形類</mz-text>：<code>S</code><mz-text px="14">尸</mz-text> <code>T</code><mz-text px="14">廿</mz-text> <code>U</code><mz-text px="14">山</mz-text> <code>V</code><mz-text px="14">女</mz-text> <code>W</code><mz-text px="14">田</mz-text> <code>Y</code><mz-text px="14">卜</mz-text></li>
-            <li><span style="color:#94a3b8;">■</span> <mz-text px="14">特殊鍵</mz-text>：<code>X</code><mz-text px="14">難（複雜難拆字根）</mz-text> <code>Z</code><mz-text px="14">重（選取重碼字）</mz-text></li>
+            <li><mz-text px="12" color="#38bdf8">■</mz-text> <mz-text px="14">哲理類：</mz-text><code>A</code><mz-text px="14">日</mz-text> <code>B</code><mz-text px="14">月</mz-text> <code>C</code><mz-text px="14">金</mz-text> <code>D</code><mz-text px="14">木</mz-text> <code>E</code><mz-text px="14">水</mz-text> <code>F</code><mz-text px="14">火</mz-text> <code>G</code><mz-text px="14">土</mz-text></li>
+            <li><mz-text px="12" color="#a78bfa">■</mz-text> <mz-text px="14">筆畫類：</mz-text><code>H</code><mz-text px="14">竹</mz-text> <code>I</code><mz-text px="14">戈</mz-text> <code>J</code><mz-text px="14">十</mz-text> <code>K</code><mz-text px="14">大</mz-text> <code>L</code><mz-text px="14">中</mz-text> <code>M</code><mz-text px="14">一</mz-text> <code>N</code><mz-text px="14">弓</mz-text></li>
+            <li><mz-text px="12" color="#34d399">■</mz-text> <mz-text px="14">人身類：</mz-text><code>O</code><mz-text px="14">人</mz-text> <code>P</code><mz-text px="14">心</mz-text> <code>Q</code><mz-text px="14">手</mz-text> <code>R</code><mz-text px="14">口</mz-text></li>
+            <li><mz-text px="12" color="#fbbf24">■</mz-text> <mz-text px="14">字形類：</mz-text><code>S</code><mz-text px="14">尸</mz-text> <code>T</code><mz-text px="14">廿</mz-text> <code>U</code><mz-text px="14">山</mz-text> <code>V</code><mz-text px="14">女</mz-text> <code>W</code><mz-text px="14">田</mz-text> <code>Y</code><mz-text px="14">卜</mz-text></li>
+            <li><mz-text px="12" color="#94a3b8">■</mz-text> <mz-text px="14">特殊鍵：</mz-text><code>X</code><mz-text px="14">難（複雜難拆字根）</mz-text> <code>Z</code><mz-text px="14">重（選取重碼字）</mz-text></li>
           </ul>
         </div>
         <div class="m-sec">
           <div class="m-sec-title"><mz-text px="15" color="#38bdf8">核心取碼口訣與實戰拆字範例</mz-text></div>
           <ul class="m-list">
             <li><mz-text px="14">取碼順序：由上而下、由左而右、由外而內；先繁後簡、取碼最多五碼。</mz-text></li>
-            <li><b>[獨體字 1~4碼]</b> <mz-text px="14">文</mz-text><code>YK</code>(<mz-text px="14">卜大</mz-text>) / <mz-text px="14">小</mz-text><code>NC</code>(<mz-text px="14">弓金</mz-text>) / <mz-text px="14">朱</mz-text><code>HJD</code>(<mz-text px="14">竹十木</mz-text>) / <mz-text px="14">生</mz-text><code>HQM</code>(<mz-text px="14">竹手一</mz-text>)</li>
-            <li><b>[左右結構]</b> <mz-text px="14">明</mz-text><code>AB</code>(<mz-text px="14">日+月</mz-text>) / <mz-text px="14">休</mz-text><code>OD</code>(<mz-text px="14">人+木</mz-text>) / <mz-text px="14">好</mz-text><code>VND</code>(<mz-text px="14">女+弓木</mz-text>) / <mz-text px="14">珠</mz-text><code>MGHJD</code>(<mz-text px="14">王一土+朱竹十木</mz-text>)</li>
-            <li><b>[左右精簡]</b> <mz-text px="14">動</mz-text><code>HGKS</code>(<mz-text px="14">重取首尾竹土+力大尸</mz-text>) / <mz-text px="14">頡</mz-text><code>GRMBC</code>(<mz-text px="14">吉土口+頁一月金</mz-text>) / <mz-text px="14">練</mz-text><code>VFDWF</code>(<mz-text px="14">糸女火+東木田火</mz-text>)</li>
-            <li><b>[上下結構]</b> <mz-text px="14">字</mz-text><code>JND</code>(<mz-text px="14">十+子弓木</mz-text>) / <mz-text px="14">倉</mz-text><code>OIAR</code>(<mz-text px="14">人+戈日口</mz-text>) / <mz-text px="14">態</mz-text><code>IPP</code>(<mz-text px="14">能首尾戈心+心</mz-text>) / <mz-text px="14">習</mz-text><code>SMHA</code>(<mz-text px="14">羽尸一+白竹日</mz-text>)</li>
-            <li><b>[包圍結構]</b> <mz-text px="14">庫</mz-text><code>IJWJ</code>(<mz-text px="14">外广戈+內車十田十</mz-text>) / <mz-text px="14">開</mz-text><code>ANMT</code>(<mz-text px="14">門日弓+开一廿</mz-text>) / <mz-text px="14">關</mz-text><code>ANVIT</code>(<mz-text px="14">門日弓+內女戈廿</mz-text>)</li>
+            <li><b><mz-text px="14">[獨體字 1~4碼]</mz-text></b> <mz-text px="14">文</mz-text><code>YK</code>(<mz-text px="14">卜大</mz-text>) / <mz-text px="14">小</mz-text><code>NC</code>(<mz-text px="14">弓金</mz-text>) / <mz-text px="14">朱</mz-text><code>HJD</code>(<mz-text px="14">竹十木</mz-text>) / <mz-text px="14">生</mz-text><code>HQM</code>(<mz-text px="14">竹手一</mz-text>)</li>
+            <li><b><mz-text px="14">[左右結構]</mz-text></b> <mz-text px="14">明</mz-text><code>AB</code>(<mz-text px="14">日+月</mz-text>) / <mz-text px="14">休</mz-text><code>OD</code>(<mz-text px="14">人+木</mz-text>) / <mz-text px="14">好</mz-text><code>VND</code>(<mz-text px="14">女+弓木</mz-text>) / <mz-text px="14">珠</mz-text><code>MGHJD</code>(<mz-text px="14">王一土+朱竹十木</mz-text>)</li>
+            <li><b><mz-text px="14">[左右精簡]</mz-text></b> <mz-text px="14">動</mz-text><code>HGKS</code>(<mz-text px="14">重取首尾竹土+力大尸</mz-text>) / <mz-text px="14">頡</mz-text><code>GRMBC</code>(<mz-text px="14">吉土口+頁一月金</mz-text>) / <mz-text px="14">練</mz-text><code>VFDWF</code>(<mz-text px="14">糸女火+東木田火</mz-text>)</li>
+            <li><b><mz-text px="14">[上下結構]</mz-text></b> <mz-text px="14">字</mz-text><code>JND</code>(<mz-text px="14">十+子弓木</mz-text>) / <mz-text px="14">倉</mz-text><code>OIAR</code>(<mz-text px="14">人+戈日口</mz-text>) / <mz-text px="14">態</mz-text><code>IPP</code>(<mz-text px="14">能首尾戈心+心</mz-text>) / <mz-text px="14">習</mz-text><code>SMHA</code>(<mz-text px="14">羽尸一+白竹日</mz-text>)</li>
+            <li><b><mz-text px="14">[包圍結構]</mz-text></b> <mz-text px="14">庫</mz-text><code>IJWJ</code>(<mz-text px="14">外广戈+內車十田十</mz-text>) / <mz-text px="14">開</mz-text><code>ANMT</code>(<mz-text px="14">門日弓+开一廿</mz-text>) / <mz-text px="14">關</mz-text><code>ANVIT</code>(<mz-text px="14">門日弓+內女戈廿</mz-text>)</li>
           </ul>
         </div>
       </div>
@@ -743,7 +758,7 @@
         <div class="m-sec">
           <div class="m-sec-title"><mz-text px="15" color="#38bdf8">1. 零系統中文字型與 8086 即時組字管線</mz-text></div>
           <ul class="m-list">
-            <li><mz-text px="14">本網頁完全不使用作業系統中文字型，全部漢字皆由瀏覽器內建 8086 微核心直接執行朱邦復原版 83 KB 明珠小字庫程式即時算出點陣（每字約一千五百道指令，耗時不到一毫秒）。</mz-text></li>
+            <li><mz-text px="14">本網頁完全不使用作業系統中文字型，全部漢字皆由瀏覽器內建 8086 微核心直接執行朱邦復原版 83 KB 明珠小字庫程式即時算出點陣（每字平均約兩千至四千道指令，耗時不到一毫秒）。</mz-text></li>
             <li><mz-text px="14">內嵌字典檔不含任何像素圖片，僅作為介面中文翻譯成倉頡碼之純文字對照表；自由沙盒直接打倉頡碼時更完全不經此表。</mz-text></li>
             <li><mz-text px="14">介面小字自動切換原生 15×16 模式一比一顯示，避免點陣縮小造成細筆畫消失；頂部筆畫選單另透過像素瘦身與膨脹，即時產生細、標準、微粗與加粗四種筆畫。</mz-text></li>
           </ul>
@@ -754,13 +769,13 @@
             <li><mz-text px="14">五碼倉頡序碼前兩碼查 26×26 主索引表，後三碼（各五位元）左移打包進單一十六位元暫存器 BP，使比對只需一條指令。</mz-text></li>
             <li><mz-text px="14">部件資料並非點陣圖，而是 16×16 虛擬網格上的起終點兩座標（每筆僅兩至三位元組）：正常筆順對應點、橫、直、撇、捺五種筆畫；不會出現的四種反向座標與小於 10H 的前導碼，則借用為折筆、彎鉤、口字框等控制指令！</mz-text></li>
           </ul>
-          <div class="m-code">明 (AB, 8 B): 02 62 2B 03 90 EF 0D 00</div><br/>
-          <div class="m-code">朱 (HJD, 13 B): 87 1E 87 FE 41 25 43 C3 8F 80 17 0D 00</div>
+          <div class="m-code"><mz-text px="14">明</mz-text> (AB, 8 B): 02 62 2B 03 90 EF 0D 00</div><br/>
+          <div class="m-code"><mz-text px="14">朱</mz-text> (HJD, 13 B): 87 1E 87 FE 41 25 43 C3 8F 80 17 0D 00</div>
         </div>
         <div class="m-sec">
           <div class="m-sec-title"><mz-text px="15" color="#fbbf24">3. 解密：為何重播「好」會先畫「子」再畫「女」？</mz-text></div>
           <p style="margin:4px 0;"><mz-text px="14">所有規則自動組字（如好、休、珠）在原版組語流程中，會先以 SAVEH 暫存字首，接著以 BODY 優先查詢並驗證字身是否存在（查無立刻報錯省去白工），確認存在後先將字身指令寫入緩衝區開頭，最後才在 DELETE 階段將字首縮放串接於尾端：</mz-text></p>
-          <div class="m-code">好 (VND, 14 B): 81 E1 E1 B5 05 BF B5 77 0D [子] + 0A 10 7F 0D 00 [女]</div>
+          <div class="m-code"><mz-text px="14">好</mz-text> (VND, 14 B): 81 E1 E1 B5 05 BF B5 77 0D [<mz-text px="14">子</mz-text>] + 0A 10 7F 0D 00 [<mz-text px="14">女</mz-text>]</div>
           <p style="margin:6px 0 0 0;"><mz-text px="14">因最終點陣為位元疊加，繪製順序不影響成品；唯獨「明」直接命中例外字表，故維持左日右月順序。</mz-text></p>
         </div>
         <div class="m-sec">
@@ -774,7 +789,7 @@
 
 <script type="module">
   import { MingzhuFont } from "./libmingzhu/libmingzhu.js";
-  import { MingzhuRuntime, defineMzTextElement, renderAllMzText } from "./libmingzhu/mz-text.js";
+  import { MingzhuRuntime, defineMzTextElement, defineMzSelectElement, renderAllMzText } from "./libmingzhu/mz-text.js";
 
   const RADICALS = {
     A: ["日", "g-phil", "哲理・日", "日 / 曰 / 扁方框 / 門內日形"],
@@ -982,6 +997,9 @@
     return items;
   }
 
+  // Same-code characters (砍 / 歌 are both MRNO) need the engine's own code to draw the right one
+  const engineCode = (item) => rt.engineCodeFor(item.ch) || item.code;
+
   function refreshPracticeRound() {
     const st = STAGES[stageIdx];
     if (!st.randomPool) return;
@@ -1006,6 +1024,7 @@
   let currentFrameIdx = 0;
 
   defineMzTextElement();
+  defineMzSelectElement();
 
   function buildKeyboard() {
     const kb = document.getElementById("keyboard");
@@ -1239,7 +1258,7 @@
     sbRules.style.display = "none";
     ruleBox.style.display = "flex";
     const item = st.items[itemIdx];
-    const targetRes = rt.font.render(item.code, 3, false);
+    const targetRes = rt.font.render(engineCode(item), 3, false);
     MingzhuFont.drawToCanvas(document.getElementById("target-canvas"), targetRes, {
       scale: 4, color: "#fbbf24", bgColor: "#020617", style: glyphStyle
     });
@@ -1334,7 +1353,7 @@
         document.getElementById("feedback-mz").setText("正確！可點重播或按回車下一題");
         const acc = Math.round((correct / tries) * 100);
         document.getElementById("mission-stats").textContent = `${itemIdx + 1} / ${st.items.length} | Acc: ${acc}%`;
-        drawLive(typed, true);
+        drawLive(engineCode(target), true);
         updateKeyboardHint();
       } else {
         renderSlots("err");
@@ -1352,7 +1371,7 @@
       typed += k;
       showRadicalRule(k);
       renderSlots();
-      drawLive(typed, false);
+      drawLive(typed === target.code ? engineCode(target) : typed, false);
       updateKeyboardHint();
     }
   }
@@ -1399,7 +1418,7 @@
       rt.setGlobalStyle(glyphStyle);
       const st = STAGES[stageIdx];
       if (!st.sandbox && st.items[itemIdx]) {
-        const targetRes = rt.font.render(st.items[itemIdx].code, 3, false);
+        const targetRes = rt.font.render(engineCode(st.items[itemIdx]), 3, false);
         MingzhuFont.drawToCanvas(document.getElementById("target-canvas"), targetRes, {
           scale: 4, color: "#fbbf24", bgColor: "#020617", style: glyphStyle
         });
@@ -1418,7 +1437,7 @@
         playAnimation(lastRenderRes);
       } else if (!st.sandbox) {
         // Allow replaying the current target character's stroke animation anytime!
-        drawLive(st.items[itemIdx].code, true);
+        drawLive(engineCode(st.items[itemIdx]), true);
       }
     });
 
@@ -1426,7 +1445,7 @@
       stopAnim();
       if (!lastRenderRes) {
         const st = STAGES[stageIdx];
-        if (!st.sandbox) drawLive(st.items[itemIdx].code, false);
+        if (!st.sandbox) drawLive(engineCode(st.items[itemIdx]), false);
       }
       if (lastRenderRes && lastRenderRes.found) {
         drawFrame(lastRenderRes, Math.max(0, currentFrameIdx - 1));
@@ -1437,7 +1456,7 @@
       stopAnim();
       if (!lastRenderRes) {
         const st = STAGES[stageIdx];
-        if (!st.sandbox) drawLive(st.items[itemIdx].code, false);
+        if (!st.sandbox) drawLive(engineCode(st.items[itemIdx]), false);
       }
       if (lastRenderRes && lastRenderRes.found) {
         const maxIdx = (lastRenderRes.frames ? lastRenderRes.frames.length : 1) - 1;
@@ -1470,6 +1489,16 @@
       if (!btn) return;
       document.querySelectorAll("#manual-tabs button").forEach((b) => b.classList.toggle("active", b === btn));
       document.querySelectorAll(".manual-pane").forEach((p) => p.classList.toggle("active", p.id === btn.dataset.pane));
+    });
+
+    // Button tips; a glyph under the pointer shows its own DNA tooltip instead
+    document.addEventListener("mousemove", (e) => {
+      const host = e.target.closest?.("[data-tip]");
+      if (host && !e.target.dataset.dna && !e.target.closest(".mz-select-list")) {
+        rt.showTextTooltip(host, host.dataset.tip, e.clientX, e.clientY);
+      } else if (rt.tipOwner?.dataset.tip) {
+        rt.hideTooltip();
+      }
     });
 
     window.addEventListener("keydown", (e) => {

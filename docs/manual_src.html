@@ -173,7 +173,7 @@
 
 <h3>1.1 啟動方式（單檔雙擊即玩／雲端部署皆適用）</h3>
 <ul>
-  <li><strong>單一純 HTML 檔直接雙擊（最推薦）</strong>：直接雙擊 <code>cangjie-dojo-standalone.html</code>（約 386 KB），已將 <code>libmingzhu.js</code>、<code>SCG.EXE</code>（Base64）與 13,187 字 <code>cj5_map</code> 全部內嵌，<strong>免伺服器、免 <code>serve.bat</code>、免連網、免系統中文字型</strong>，複製到任何電腦或手機皆可離線即開即玩（修改後執行 <code>python build_single_html.py</code> 即可重包）。</li>
+  <li><strong>單一純 HTML 檔直接雙擊（最推薦）</strong>：直接雙擊 <code>cangjie-dojo-standalone.html</code>（約 400 KB），已將 <code>libmingzhu.js</code>、<code>SCG.EXE</code>（Base64）與 13,187 字 <code>cj5_map</code> 全部內嵌，<strong>免伺服器、免 <code>serve.bat</code>、免連網、免系統中文字型</strong>，複製到任何電腦或手機皆可離線即開即玩（修改後執行 <code>python build_single_html.py</code> 即可重包）。</li>
   <li><strong>分離檔開發／部署模式</strong>：Windows 雙擊 <code>serve.bat</code>（自動開啟 <code>http://localhost:8090/</code>），或執行 <code>python -m http.server 8090</code>；亦可直接部署至 GitHub Pages、Cloudflare Pages 或 Netlify。</li>
 </ul>
 
@@ -272,7 +272,7 @@
     <rect x="384" y="20" width="165" height="64" rx="6" fill="#0f766e"/>
     <text x="466" y="45" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">libmingzhu.js 微核心</text>
     <text x="466" y="64" text-anchor="middle" fill="#ccfbf1" font-size="9.2">執行原版 SCG.EXE INT 60H</text>
-    <text x="466" y="77" text-anchor="middle" fill="#99f6e4" font-size="8.8">~1,529 ops / 字 (&lt;0.6ms)</text>
+    <text x="466" y="77" text-anchor="middle" fill="#99f6e4" font-size="8.8">2,200～3,800 ops / 字</text>
 
     <line x1="549" y1="52" x2="584" y2="52" stroke="#475569" stroke-width="1.8" marker-end="url(#ar)"/>
 
@@ -297,7 +297,7 @@
 
 <ol>
   <li><strong>15-bit 壓縮查表（<code>MOD1.ASM</code>）</strong>：輸入 5 Bytes 倉頡序碼（<code>A=1..Z=26</code>），前 2 碼查 <code>26×26</code> 主索引，後 3 碼（各 5 bits）移位打包進單一 16-bit 暫存器 <code>BP</code>。先掃描例外字表，若無命中則進入「規則自動組字」。</li>
-  <li><strong>兩點向量筆畫編碼（<code>MOD2.ASM</code>）</strong>：每個部件以 16×16 網格上的起終點 <code>(X1,Y1)-(X2,Y2)</code> 記錄（每筆畫僅 2～3 Bytes）。由左至右／由上至下對應<strong>點、橫、直、撇、捺</strong>，其餘 <strong>4 種反向座標</strong>與小於 <code>10H</code> 前導碼則借用來當作折筆、彎鉤、口字框等控制指令，使全字基因流平均僅 <strong>8～15 Bytes</strong>。</li>
+  <li><strong>兩點向量筆畫編碼（<code>MOD2.ASM</code>）</strong>：每個部件以 16×16 網格上的起終點 <code>(X1,Y1)-(X2,Y2)</code> 記錄（每筆畫僅 2～3 Bytes）。由左至右／由上至下對應<strong>點、橫、直、撇、捺</strong>，其餘 <strong>4 種反向座標</strong>與小於 <code>10H</code> 前導碼則借用來當作折筆、彎鉤、口字框等控制指令，使全字基因流平均僅約 <strong>27 Bytes</strong>。</li>
   <li><strong>光柵化與統一 4-Byte 步距（<code>MO24.ASM</code> / <code>MOD2.ASM</code>）</strong>：依尺寸模式（<code>0~3</code>）畫入 <code>EG+0B0H</code>（<code>NBUFOUT</code>），4 種模式皆採統一每列 4 Bytes（MSB-left）排列。</li>
 </ol>
 
@@ -311,6 +311,11 @@
   <strong>1. 逐筆動畫鉤子</strong>：在 <code>libmingzhu.js</code> 執行 <code>LODSB</code> / <code>LODSW</code> 時，<code>onGeneRead</code> 偵測 CPU 從 <code>EG+000..EG+020</code>（<code>NBUFDAT</code>）讀取下一筆畫指令且 <code>NBUFOUT</code> 變化時即擷取快照，比對前後幀位元差將本步新增像素繪為亮青色。<br/>
   <strong>2. 細筆畫防失真</strong>：介面小字（<code>&le;17px</code>）自動改取原生 <code>15×16</code>（Mode 1）並 1:1 像素呈現，避免 <code>24×24</code> 鄰近縮小導致 1px 細線消失。<br/>
   <strong>3. 字重／特效（<code>sampleStyledGrid</code>）</strong>：頂部選單提供 4 種——細（2px 豎畫安全瘦身 1px）、標準（1:1）、微粗（2× 超取樣 +0.5px 膨脹）、加粗（+1px 橫向膨脹）。另有空心（2× 四鄰域邊緣挖空）與斜體（Canvas 水平錯切 <code>-0.22</code>）僅供程式呼叫，介面未提供選項。
+</p>
+
+<h3>5.2 重碼字、部首與標點</h3>
+<p>
+  同一個倉頡碼對應多個字時，引擎用前綴 <code>X</code> 區分，例如 <code>SU</code>＝己、<code>XSU</code>＝已；介面會自動補上，作答時只需輸入一般倉頡碼。「亻、氵、艹、氺」沒有找到單獨的碼，由「休、沐、花、泰」的組字過程拆出。選單、提示框與多數標點也由引擎字形繪製，<code>。—×■▶◀</code> 則由本專案以像素補繪。完整實測見 <code>docs/OBSERVATIONS.md</code>。
 </p>
 
 <h2>第 6 章　擴充開發與版權聲明</h2>

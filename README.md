@@ -13,7 +13,7 @@
 ## 快速啟動
 
 ### 1. 單檔離線版（免伺服器，直接雙擊！）
-直接下載並雙擊 [`cangjie-dojo-standalone.html`](./cangjie-dojo-standalone.html)（368 KB，完全離線、免連網、免伺服器即可在任何瀏覽器執行）。
+直接下載並雙擊 [`cangjie-dojo-standalone.html`](./cangjie-dojo-standalone.html)（約 400 KB，完全離線、免連網、免伺服器即可在任何瀏覽器執行）。
 
 ### 2. GitHub Pages 公開部署（首頁即道場）
 本儲存庫根目錄的 [`index.html`](./index.html) 即為《倉頡道場》主程式：
@@ -29,11 +29,12 @@ Windows 直接雙擊 [`serve.bat`](./serve.bat)（開啟 `http://localhost:8090/
 ```text
 cangjie-dojo/
 ├── index.html                        # GitHub Pages 首頁：倉頡道場主程式（純靜態）
-├── cangjie-dojo-standalone.html      # 368 KB 單一純 HTML 離線版（直接雙擊即玩）
+├── cangjie-dojo-standalone.html      # 約 400 KB 單一純 HTML 離線版（直接雙擊即玩）
 ├── libmingzhu/                       # 純 JS 8086 微核心、SCG.EXE、cj5_map.json、mz-text.js
 ├── dos-archive/                      # 同庫保存：多合一原版 DOS 模擬器（js-dos v8 + 6 支 .jsdos 映像）
 ├── docs/
 │   ├── MANUAL.md                     # 倉頡道場使用與原理完全手冊（Markdown）
+│   ├── OBSERVATIONS.md               # 觀察筆記：引擎的重碼、部首與能力邊界實測
 │   ├── MANUAL.pdf                    # 倉頡道場使用與原理完全手冊（PDF）
 │   └── Mingzhu_Font_Generator_Architecture_ZH.pdf  # 兩代動態字形產生器技術剖析白皮書
 ├── build_single_html.py              # 一鍵重新打包單檔 HTML 腳本
